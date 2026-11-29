@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   const PB = window.PB, h = PB.h, S = function () { return PB.S; };
-  const ICON = { coins: '◉', gems: '💎', xp: '✦', boost: '⚡', freeze: '🧊' };
-  const NAME = { coins: 'coins', gems: 'gems', xp: 'XP', boost: 'Double XP boost', freeze: 'streak freeze' };
+  const ICON = { coins: '◉', gems: '💎', xp: '✦', boost: '⚡', freeze: '🧊', ticket: '🎟' };
+  const NAME = { coins: 'coins', gems: 'gems', xp: 'XP', boost: 'Double XP boost', freeze: 'streak freeze', ticket: 'pull ticket' };
   const DAY = 86400000;
   function L() {
     const s = S();
@@ -25,12 +25,13 @@
       else if (r[0] === 'box') { if (PB.openBox) setTimeout(() => PB.openBox(r[1], why), 400); }
       else if (r[0] === 'boost') { if (PB.grantBoost) PB.grantBoost(r[1], why); }
       else if (r[0] === 'freeze') { const l = L(); l.freezes = Math.min(2, l.freezes + r[1]); PB.save(); }
+      else if (r[0] === 'ticket') { if (PB.gear) PB.gear.addTickets(r[1]); }
       else if (PB.wallet) PB.wallet.give(r[0], r[1], why, true);
     });
     PB.save();
     if (PB.renderHUD) PB.renderHUD();
   }
-  const chip = (r) => h('span', { class: 'reward-chip' }, [h('b', { text: r[0] === 'box' ? '🎁' : ICON[r[0]] }), h('span', { text: r[0] === 'box' ? (r[1] === 'premium' ? 'Premium mystery box' : 'Mystery box') : '+' + r[1] + ' ' + NAME[r[0]] })]);
+  const chip = (r) => h('span', { class: 'reward-chip' }, [h('b', { text: r[0] === 'box' ? '🎁' : ICON[r[0]] }), h('span', { text: r[0] === 'box' ? (r[1] === 'premium' ? 'Premium mystery box' : 'Mystery box') : '+' + r[1] + ' ' + NAME[r[0]] + (r[0] === 'ticket' && r[1] > 1 ? 's' : '') })]);
 
   /* ---------- Reward modal and celebrations ---------- */
   const queue = [];
@@ -90,7 +91,7 @@
 
   /* ---------- Daily goal and streak ---------- */
   const GOALS = [[20, 'Casual'], [60, 'Regular'], [120, 'Serious'], [200, 'Intense']];
-  const goalReward = (g) => [['coins', 40 + g], ['coins', 40], ['coins', 10 * (g >= 120 ? 3 : g >= 60 ? 2 : 1)]];
+  const goalReward = (g) => [['coins', 40 + g], ['coins', 40], ['coins', 10 * (g >= 120 ? 3 : g >= 60 ? 2 : 1)], ['ticket', 1]];
   const STREAK = [[3, [['gems', 50]]], [7, [['gems', 100], ['coins', 80]]], [14, [['gems', 150], ['box', 'premium']]], [30, [['gems', 300], ['box', 'common']]], [60, [['gems', 500], ['box', 'premium']]], [100, [['gems', 1000], ['box', 'premium']]]];
   PB.dailyGoal = () => ({ goal: L().goal, xp: todayXP(), done: !!L().goalDays[dayKey()] });
   function applyFreezes() {

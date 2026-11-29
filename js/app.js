@@ -99,7 +99,7 @@
     if (!nav) return;
     nav.innerHTML = '';
     const cur = S().lastChapter && PB.chapter(S().lastChapter), bk = cur && PB.bookOf ? PB.bookOf(cur) : null;
-    [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['code', '💻', 'Code lab'], ['garden', '🌻', 'Garden'], ['cards', '🃏', 'Collections']].forEach(function (t) {
+    [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['code', '💻', 'Code lab'], ['gear', '🔬', 'Gear'], ['cards', '🃏', 'Collections']].forEach(function (t) {
       nav.appendChild(h('a', { class: 'subj-tab' + (currentActive === t[0] ? ' active' : ''), href: '#' + t[0] }, [h('span', { class: 'subj-mark', text: t[1] }), h('span', { class: 'subj-name', text: t[2] })]));
     });
     if (bk) nav.appendChild(h('a', { class: 'subj-tab subj-' + bk.subject + (currentActive === 'book-' + bk.id || (cur && currentActive === cur.id) ? ' active' : ''), href: '#book-' + bk.id }, [h('span', { class: 'subj-mark', text: bk.icon }), h('span', { class: 'subj-name', text: bk.title })]));
@@ -119,7 +119,8 @@
     const th = h('button', { class: 'icon-btn hud-theme', 'aria-label': 'Switch light or dark theme', html: isDark() ? SUN : MOON, onclick: function () {
       S().theme = isDark() ? 'light' : 'dark'; PB.save(); applyTheme(); renderHUD(); PB.emit({ type: 'theme' });
     } });
-    const gold = PB.wallet ? h('a', { class: 'hud-gold', href: '#garden', title: 'Coins (spend them in the science garden), gems, and garden water (earned by solving problems)', html: '<span class="coin">◉</span>' + PB.wallet.coins() + ' <span class="coin">💎</span>' + PB.wallet.gems() + (PB.garden ? ' <span class="coin hud-water">💧</span>' + PB.garden.water() : '') }) : null;
+    const tix = PB.gear ? PB.gear.tickets() : 0;
+    const gold = PB.wallet ? h('a', { class: 'hud-gold', href: '#gear', title: 'Coins, gems and pull tickets: spend them on lab equipment', html: '<span class="coin">◉</span>' + PB.wallet.coins() + ' <span class="coin">💎</span>' + PB.wallet.gems() + (tix ? ' <span class="coin">🎟</span>' + tix : '') }) : null;
     box.append(lvl, st);
     if (gold) box.append(gold);
     box.append(th);
@@ -132,12 +133,12 @@
     nav.innerHTML = '';
     const link = function (id, mark, name, extra) { return h('a', { class: 'rail-link' + (activeId === id ? ' active' : ''), href: '#' + id }, [h('span', { class: 'rail-num', text: mark }), h('span', { class: 'rail-name', text: name }), extra || null]); };
     // Phones hide the header wallet and search, so the drawer carries them.
-    if (PB.wallet) nav.appendChild(h('a', { class: 'rail-wallet', href: '#garden', html: '◉ ' + PB.wallet.coins() + ' &nbsp; 💎 ' + PB.wallet.gems() + (PB.garden ? ' &nbsp; 💧 ' + PB.garden.water() : '') + ' <small>garden</small>' }));
+    if (PB.wallet) nav.appendChild(h('a', { class: 'rail-wallet', href: '#gear', html: '◉ ' + PB.wallet.coins() + ' &nbsp; 💎 ' + PB.wallet.gems() + (PB.gear ? ' &nbsp; 🎟 ' + PB.gear.tickets() : '') + ' <small>equipment</small>' }));
     if (PB.openSearch) nav.appendChild(h('button', { class: 'rail-link rail-search', type: 'button', onclick: function () { setDrawer(false); PB.openSearch(); } }, [h('span', { class: 'rail-num', text: '🔍' }), h('span', { class: 'rail-name', text: 'Search' })]));
     nav.appendChild(h('div', { class: 'rail-group', text: 'Learn' }));
     [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['textbooks', '📘', 'Textbooks'], ['adapt', '🎯', 'Adaptive practice'], ['gym', '🏋', 'Practice gym'], ['arena', '⚔', 'Problem arena'], ['journal', '📓', 'Mistake journal']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     nav.appendChild(h('div', { class: 'rail-group', text: 'Collect' }));
-    [['garden', '🌻', 'Science garden'], ['cards', '🃏', 'Collections'], ['wild', '🌍', 'In the wild'], ['goal', '🔥', 'Daily goal & streak'], ['profile', '🏅', 'Level & badges']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
+    [['gear', '🔬', 'Lab equipment'], ['cards', '🃏', 'Collections'], ['wild', '🌍', 'In the wild'], ['goal', '🔥', 'Daily goal & streak'], ['profile', '🏅', 'Level & badges']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     nav.appendChild(h('div', { class: 'rail-group', text: 'Tools' }));
     [['code', '💻', 'Code lab'], ['solver', '∑', 'Equation board'], ['formulas', 'ƒ', 'Formula sheet'], ['glossary', 'Aa', 'Glossary']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     const cur = PB.chapter(activeId) || (S().lastChapter && PB.chapter(S().lastChapter));

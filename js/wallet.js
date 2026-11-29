@@ -69,7 +69,7 @@
     w.crit[d] = w.crit[d] || 0;
     if (w.crit[d] >= DAILY_CAP) return;
     w.pity++;
-    if (Math.random() < (CHANCE[ev.p.level] || 0.05) || w.pity >= PITY) {
+    if (Math.random() < (CHANCE[ev.p.level] || 0.05) * (1 + (PB.gearPerk ? PB.gearPerk('box') : 0)) || w.pity >= PITY) {
       w.pity = 0; w.crit[d]++; w.crits++;
       PB.save();
       setTimeout(() => {

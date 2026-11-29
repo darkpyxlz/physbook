@@ -9,10 +9,12 @@
   PB.addPredictions = function (obj) { Object.assign(PB.PREDICT, obj); };
   function P() { const s = S(); s.predict = s.predict || {}; return s.predict; }
   const STAKES = [0, 10, 25, 50];
+  const mult = () => 2 + (PB.gearPerk ? PB.gearPerk('stake') : 0);
+  const multText = () => (mult() === 2 ? 'double' : '×' + Math.round(mult() * 100) / 100);
 
   PB.predictStats = function () {
     const p = P(), done = Object.keys(p).filter((k) => p[k].done);
-    return { made: done.length, right: done.filter((k) => p[k].ok).length, won: done.reduce((a, k) => a + (p[k].ok ? p[k].stake : -p[k].stake), 0) };
+    return { made: done.length, right: done.filter((k) => p[k].ok).length, won: done.reduce((a, k) => a + (p[k].ok ? (p[k].paid != null ? p[k].paid - p[k].stake : p[k].stake) : -p[k].stake), 0) };
   };
 
   PB.labTabExtras = function (ch, content) {
@@ -42,7 +44,7 @@
           if (stake && !PB.wallet.spend('coins', stake)) stake = 0;
           P()[ch.id] = { pick: pick, stake: stake, t: Date.now(), used: 0 }; PB.save(); draw();
         } });
-        box.append(opts, stakes, h('div', { class: 'hero-cta' }, [lock, h('small', { class: 'predict-note', text: 'Right pays back double your stake. You have ◉ ' + PB.wallet.coins() + '.' })]));
+        box.append(opts, stakes, h('div', { class: 'hero-cta' }, [lock, h('small', { class: 'predict-note', text: 'Right pays back ' + multText() + ' your stake. You have ◉ ' + PB.wallet.coins() + '.' })]));
       } else if (!s.done) {
         box.appendChild(h('p', { html: 'You predicted <b>' + L(s.pick) + ': ' + spec.o[s.pick] + '</b>' + (s.stake ? ' and staked ◉ ' + s.stake : '') + '. Now test it: <b>' + spec.how + '</b>' }));
         const bar = h('div', { class: 'xpbar' }, [h('span', { style: 'width:' + Math.min(100, s.used * 20) + '%' })]);
@@ -57,7 +59,7 @@
       } else {
         const ok = s.ok;
         box.classList.toggle('right', ok); box.classList.toggle('wrong', !ok);
-        box.appendChild(h('div', { class: 'feedback ' + (ok ? 'ok' : 'no'), html: (ok ? '✓ Your prediction was right' + (s.stake ? ': ◉ +' + 2 * s.stake + ' back.' : '.') : '✗ Not this time' + (s.stake ? ' (◉ ' + s.stake + ' lost)' : '') + '. The answer is <b>' + L(spec.a) + ': ' + spec.o[spec.a] + '</b>.') }));
+        box.appendChild(h('div', { class: 'feedback ' + (ok ? 'ok' : 'no'), html: (ok ? '✓ Your prediction was right' + (s.stake ? ': ◉ +' + (s.paid != null ? s.paid : 2 * s.stake) + ' back.' : '.') : '✗ Not this time' + (s.stake ? ' (◉ ' + s.stake + ' lost)' : '') + '. The answer is <b>' + L(spec.a) + ': ' + spec.o[spec.a] + '</b>.') }));
         const ex = h('div', { class: 'solution', html: '<b>Why</b><p>' + spec.why + '</p>' }); box.appendChild(ex);
         const st2 = PB.predictStats();
         box.appendChild(h('small', { class: 'predict-note', text: 'Your prediction record: ' + st2.right + ' of ' + st2.made + ' right · net ◉ ' + (st2.won >= 0 ? '+' : '') + st2.won }));
@@ -67,7 +69,7 @@
     function reveal() {
       const s = P()[ch.id]; if (!s || s.done) return;
       s.done = Date.now(); s.ok = s.pick === spec.a; PB.save();
-      if (s.ok) { if (s.stake) PB.wallet.give('coins', 2 * s.stake, 'prediction', true); PB.addXP(5, 'Prediction right'); }
+      if (s.ok) { if (s.stake) { s.paid = Math.round(s.stake * mult()); PB.save(); PB.wallet.give('coins', s.paid, 'prediction', true); } PB.addXP(5, 'Prediction right'); }
       else PB.addXP(3, 'Tested a prediction');
       PB.emit({ type: 'prediction', chapter: ch.id, ok: s.ok });
       draw();
