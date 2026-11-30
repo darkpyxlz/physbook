@@ -85,9 +85,9 @@
     const l = L2(), m = month();
     if (l.monthly[m] || monthXP() < MONTH_XP) return;
     l.monthly[m] = Date.now(); PB.save();
-    give('gems', 150, 'monthly challenge');
+    give('gems', 50, 'monthly challenge');
     if (PB.openBox) setTimeout(() => PB.openBox('premium', 'monthly challenge'), 600);
-    if (PB.rewardModal) PB.rewardModal({ icon: '📅', eyebrow: 'Monthly challenge complete', title: monthName(m) + ' badge earned', text: 'You earned ' + MONTH_XP + ' XP this month. The badge stays in your collection on the Level & badges page.', rewards: [['gems', 150], ['chest', 'premium']], big: true });
+    if (PB.rewardModal) PB.rewardModal({ icon: '📅', eyebrow: 'Monthly challenge complete', title: monthName(m) + ' badge earned', text: 'You earned ' + MONTH_XP + ' XP this month. The badge stays in your collection on the Level & badges page.', rewards: [['gems', 50], ['chest', 'premium']], big: true });
   }
 
   /* ---------- Tiered achievements ---------- */
@@ -106,7 +106,7 @@
     const l = L2();
     ACH.forEach((a) => {
       const t = tierOf(a), had = l.tiers[a[0]] || 0;
-      if (t > had) { l.tiers[a[0]] = t; PB.save(); if (!silent) { give('gems', 25 * t, 'achievement'); if (PB.toast) PB.toast('<span class="tx">' + a[1] + ' ' + ROMAN[t] + '</span> ' + a[2] + ' ' + ROMAN[t] + ': +' + 25 * t + ' gems', 'badge-t'); } }
+      if (t > had) { l.tiers[a[0]] = t; PB.save(); if (!silent) { give('gems', 8 * t, 'achievement'); if (PB.toast) PB.toast('<span class="tx">' + a[1] + ' ' + ROMAN[t] + '</span> ' + a[2] + ' ' + ROMAN[t] + ': +' + 8 * t + ' gems', 'badge-t'); } }
     });
   }
   if (!L2().tiersSeeded) { checkTiers(true); L2().tiersSeeded = 1; PB.save(); }
@@ -142,11 +142,11 @@
     function done() {
       const pass = right >= CH_N, l = L2(), first = pass && !l.crowns[chId];
       if (pass) { l.crowns[chId] = Date.now(); PB.save(); checkTiers(); }
-      if (first) { give('gems', 100, 'mastery'); give('coins', 40, 'mastery'); }
+      if (first) { give('gems', 30, 'mastery'); give('coins', 40, 'mastery'); }
       stage.appendChild(h('section', { class: 'session-end' + (pass ? ' perfect' : '') }, [
         h('div', { class: 'session-ico', text: pass ? '👑' : '💪' }),
         h('h2', { text: pass ? 'Chapter mastered!' : right + ' of ' + CH_N + ': not quite yet' }),
-        h('p', { text: pass ? (first ? 'Crown earned: +100 gems and 40 coins. ' : '') + 'This chapter now shows as Mastered.' : 'Mastery needs all ' + CH_N + '. Review what you missed (adaptive practice is a good warm-up), then try again.' }),
+        h('p', { text: pass ? (first ? 'Crown earned: +30 gems and 40 coins. ' : '') + 'This chapter now shows as Mastered.' : 'Mastery needs all ' + CH_N + '. Review what you missed (adaptive practice is a good warm-up), then try again.' }),
         h('div', { class: 'hero-cta' }, [h('button', { class: 'btn primary', type: 'button', text: pass ? 'Do it again' : 'Retry now', onclick: () => viewChallenge(chId) }), h('a', { class: 'btn', href: '#adapt-' + chId, text: 'Adaptive practice' }), h('a', { class: 'btn ghost', href: '#ch-' + chId, text: 'Back to the chapter' })])
       ]));
       if (pass && PB.celebrate) PB.celebrate(150);
@@ -188,7 +188,7 @@
     if (prevTop) prevTop(wrap);
     const row = h('div', { class: 'today' });
     const mx = monthXP(), mm = month();
-    row.appendChild(h('div', { class: 'today-card monthly' + (l.monthly[mm] ? ' done' : '') }, [h('div', { class: 'eyebrow', text: '📅 ' + monthName(mm) + ' challenge' }), h('h3', { text: l.monthly[mm] ? 'Badge earned! 🎉' : 'Earn ' + MONTH_XP + ' XP this month' }), h('div', { class: 'xpbar lg', html: '<span style="width:' + Math.min(100, Math.round(100 * mx / MONTH_XP)) + '%"></span>' }), h('small', { text: Math.min(mx, MONTH_XP) + ' / ' + MONTH_XP + ' XP · reward: 150 gems, a chest and the month’s badge' })]));
+    row.appendChild(h('div', { class: 'today-card monthly' + (l.monthly[mm] ? ' done' : '') }, [h('div', { class: 'eyebrow', text: '📅 ' + monthName(mm) + ' challenge' }), h('h3', { text: l.monthly[mm] ? 'Badge earned! 🎉' : 'Earn ' + MONTH_XP + ' XP this month' }), h('div', { class: 'xpbar lg', html: '<span style="width:' + Math.min(100, Math.round(100 * mx / MONTH_XP)) + '%"></span>' }), h('small', { text: Math.min(mx, MONTH_XP) + ' / ' + MONTH_XP + ' XP · reward: 50 gems, a chest and the month’s badge' })]));
     row.appendChild(h('div', { class: 'today-card boost' + (PB.boostActive() ? ' on' : '') }, [h('div', { class: 'eyebrow', text: '⚡ Double XP' }), h('h3', { text: PB.boostActive() ? 'Active: ' + Math.ceil((l.boostUntil - Date.now()) / 60000) + ' min left' : l.boosts + ' boost' + (l.boosts === 1 ? '' : 's') + ' ready' }), PB.boostActive() ? h('small', { text: 'Everything you earn counts double.' }) : l.boosts ? h('button', { class: 'btn small primary', type: 'button', text: 'Activate for ' + BOOST_MIN + ' min', onclick: () => { PB.activateBoost(); PB.route(); } }) : h('small', { text: 'Earn boosts from all three daily quests, perfect sessions and mystery boxes.' })]));
     row.appendChild(h('div', { class: 'today-card combo' }, [h('div', { class: 'eyebrow', text: '🔥 Combo' }), h('h3', { text: l.combo >= 2 ? '×' + l.combo + ' right now' : 'Build a combo' }), h('small', { text: 'Each first-try correct answer in a row adds bonus XP (up to +10). Best: ' + (l.pb.combo || 0) + '.' })]));
     wrap.appendChild(row);

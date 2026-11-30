@@ -92,7 +92,7 @@
   /* ---------- Daily goal and streak ---------- */
   const GOALS = [[20, 'Casual'], [60, 'Regular'], [120, 'Serious'], [200, 'Intense']];
   const goalReward = (g) => [['coins', 40 + g], ['coins', 40], ['coins', 10 * (g >= 120 ? 3 : g >= 60 ? 2 : 1)], ['ticket', 1]];
-  const STREAK = [[3, [['gems', 50]]], [7, [['gems', 100], ['coins', 80]]], [14, [['gems', 150], ['box', 'premium']]], [30, [['gems', 300], ['box', 'common']]], [60, [['gems', 500], ['box', 'premium']]], [100, [['gems', 1000], ['box', 'premium']]]];
+  const STREAK = [[3, [['gems', 15]]], [7, [['gems', 30], ['coins', 80]]], [14, [['gems', 50], ['box', 'premium']]], [30, [['gems', 100], ['box', 'common']]], [60, [['gems', 160], ['box', 'premium']]], [100, [['gems', 300], ['box', 'premium']]]];
   PB.dailyGoal = () => ({ goal: L().goal, xp: todayXP(), done: !!L().goalDays[dayKey()] });
   function applyFreezes() {
     const s = S().streak, l = L();
@@ -113,13 +113,14 @@
     l.goalDays[d] = true;
     const rw = goalReward(l.goal);
     pay(rw, 'daily goal');
+    PB.emit({ type: 'goal', goal: l.goal });
     PB.rewardModal({ icon: '🎯', eyebrow: 'Daily goal reached', title: l.goal + ' XP today!', text: 'Streak: <b>' + PB.streakAlive() + ' day' + (PB.streakAlive() === 1 ? '' : 's') + '</b>. Come back tomorrow to keep it going.', rewards: rw, big: true });
     const st = PB.streakAlive();
     STREAK.forEach((m) => { if (st >= m[0] && !l.streakPaid[m[0]]) { l.streakPaid[m[0]] = true; pay(m[1], m[0] + '-day streak'); PB.rewardModal({ icon: '🔥', eyebrow: 'Streak milestone', title: m[0] + '-day streak!', text: 'Showing up every day is the habit that makes the biggest difference.', rewards: m[1], big: true }); } });
   }
 
   /* ---------- Chapter stars, passes and mastery ---------- */
-  const STAR_RW = { 1: [['coins', 120], ['coins', 40]], 2: [['gems', 60], ['coins', 10 * (4)]], 3: [['gems', 120], ['box', 'premium']] };
+  const STAR_RW = { 1: [['coins', 120], ['coins', 40]], 2: [['gems', 20], ['coins', 40]], 3: [['gems', 40], ['box', 'premium']] };
   function checkChapter(ch) {
     if (!ch) return;
     const l = L(), st = PB.chapterStats(ch), had = l.stars[ch.id] || 0;
@@ -133,7 +134,7 @@
   function checkMastery(chId) {
     if (!PB.mastery) return;
     const m = PB.mastery(chId), l = L(), best = l.mastery[chId] || 0;
-    [[0.5, 1, [['gems', 20]]], [0.8, 2, [['gems', 50], ['coins', 40]]]].forEach((t) => { if (m >= t[0] && best < t[1]) { l.mastery[chId] = t[1]; pay(t[2], 'mastery'); if (PB.toast) PB.toast('<span class="tx">Mastery</span> ' + PB.chapter(chId).title + ' reached ' + Math.round(t[0] * 100) + '%: ' + t[2].map((r) => ICON[r[0]] + r[1]).join(' '), 'badge-t'); } });
+    [[0.5, 1, [['gems', 5]]], [0.8, 2, [['gems', 15], ['coins', 40]]]].forEach((t) => { if (m >= t[0] && best < t[1]) { l.mastery[chId] = t[1]; pay(t[2], 'mastery'); if (PB.toast) PB.toast('<span class="tx">Mastery</span> ' + PB.chapter(chId).title + ' reached ' + Math.round(t[0] * 100) + '%: ' + t[2].map((r) => ICON[r[0]] + r[1]).join(' '), 'badge-t'); } });
   }
 
   /* ---------- Event wiring ---------- */
@@ -148,7 +149,7 @@
     }
     if (ev.type === 'answer' && ev.p) setTimeout(() => checkMastery(ev.p.chapter), 0);
     if (ev.type === 'drill' && ev.chapter) setTimeout(() => checkMastery(ev.chapter), 0);
-    if (ev.type === 'levelup') PB.rewardModal({ icon: '⬆️', eyebrow: 'Level up', title: 'Level ' + ev.level + ': ' + ev.title, text: 'A new title and a level-up reward.', rewards: [['gems', 50], ['box', 'common']], big: true }) || pay([['gems', 50], ['box', 'common']], 'level up');
+    if (ev.type === 'levelup') PB.rewardModal({ icon: '⬆️', eyebrow: 'Level up', title: 'Level ' + ev.level + ': ' + ev.title, text: 'A new title and a level-up reward.', rewards: [['gems', 15], ['box', 'common']], big: true }) || pay([['gems', 15], ['box', 'common']], 'level up');
   });
   // Seed the star record for existing saves so old stars do not all pay out at once.
   (function seed() { const l = L(); if (!l.seeded) { PB.chapters.forEach((c) => { const st = PB.chapterStats(c); if (st.stars) l.stars[c.id] = st.stars; if (PB.isPassed && PB.isPassed(c)) l.passed[c.id] = true; }); l.seeded = true; PB.save(); } })();
