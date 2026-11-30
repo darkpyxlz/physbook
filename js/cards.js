@@ -53,7 +53,7 @@
   }
   function milestones(c) {
     const k = K(), got = c.cards.filter((x) => k.own[x.id]).length, f = got / c.cards.length;
-    [[0.25, 50], [0.5, 100], [0.75, 200], [1, 500]].forEach(([t, gems]) => {
+    [[0.25, 15], [0.5, 30], [0.75, 60], [1, 150]].forEach(([t, gems]) => {
       const key = c.id + ':' + t;
       if (f >= t && !k.miles[key]) {
         k.miles[key] = Date.now(); PB.save();

@@ -38,10 +38,10 @@
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   function roll(tier) {
     const prem = tier === 'premium', x = Math.random();
-    if (x < 0.03) return { big: true, label: 'Jackpot!', rewards: [['coins', prem ? 1000 : 400], ['gems', prem ? 300 : 120]] };
-    if (x < 0.13) return { label: 'Double XP boost', rewards: [['boost', 1]].concat(prem ? [['gems', rnd(30, 60)]] : []) };
+    if (x < 0.03) return { big: true, label: 'Jackpot!', rewards: [['coins', prem ? 1000 : 400], ['gems', prem ? 100 : 40]] };
+    if (x < 0.13) return { label: 'Double XP boost', rewards: [['boost', 1]].concat(prem ? [['gems', rnd(10, 20)]] : []) };
     if (x < 0.20 && (S().loop || {}).freezes < 2) return { label: 'Streak freeze', rewards: [['freeze', 1]] };
-    if (x < 0.50) return { label: 'Gems', rewards: [['gems', prem ? rnd(60, 160) : rnd(15, 45)]] };
+    if (x < 0.50) return { label: 'Gems', rewards: [['gems', prem ? rnd(20, 50) : rnd(5, 15)]] };
     return { label: 'Coins', rewards: [['coins', prem ? rnd(180, 420) : rnd(50, 140)]] };
   }
   function apply(rewards, why) {
