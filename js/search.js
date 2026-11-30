@@ -6,7 +6,7 @@
   const h = PB.h;
   let index = null, ov = null;
   const norm = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\$[^$]*\$/g, ' ').replace(/&[a-z]+;/g, ' ').toLowerCase();
-  const PAGES = [['home', '🌳 Skill tree'], ['library', '📚 Library'], ['textbooks', '📘 Textbooks (reading companion)'], ['adapt', '🎯 Adaptive practice'], ['gym', '🏋 Practice gym'], ['arena', '⚔ Problem arena'], ['journal', '📓 Mistake journal'], ['garden', '🌻 Science garden'], ['cards', '🃏 Collections'], ['wild', '🌍 In the wild'], ['goal', '🔥 Daily goal and streak'], ['profile', '🏅 Level and badges'], ['code', '💻 Code lab'], ['solver', '∑ Equation board'], ['formulas', 'ƒ Formula sheet'], ['glossary', 'Aa Glossary']];
+  const PAGES = [['home', '🌳 Skill tree'], ['library', '📚 Library'], ['textbooks', '📘 Textbooks (reading companion)'], ['adapt', '🎯 Adaptive practice'], ['gym', '🏋 Practice gym'], ['arena', '⚔ Problem arena'], ['journal', '📓 Mistake journal'], ['gear', '🔬 Lab equipment (pulls, banners, bench)'], ['cards', '🃏 Collections'], ['wild', '🌍 In the wild'], ['goal', '🔥 Daily goal and streak'], ['profile', '🏅 Level and badges'], ['code', '💻 Code lab'], ['solver', '∑ Equation board'], ['formulas', 'ƒ Formula sheet'], ['glossary', 'Aa Glossary']];
 
   function build() {
     const L = [];
@@ -21,6 +21,7 @@
       L.push({ type: 'Textbook', icon: b.icon, title: (b.topics ? '' : (typeof lab === 'number' ? 'ch. ' + lab + ' ' : lab + ' ')) + title, sub: b.short + (c ? ' → ' + c.title : ''), text: norm(unit), href: c ? '#ch-' + c.id : '#textbooks-' + b.id, w: 2 });
     })));
     Object.keys(PB.GLOSSARY || {}).forEach((k) => { const v = PB.GLOSSARY[k]; L.push({ type: 'Term', icon: 'Aa', title: k.split('|')[0], sub: (Array.isArray(v) ? v[0] : String(v)).slice(0, 110), text: norm(k.replace(/\|/g, ' ')), href: '#glossary', w: 1 }); });
+    if (PB.gear) PB.gear.items.forEach((it) => L.push({ type: 'Gear', icon: '🔬', title: it.n, sub: ['', '', '', 'Rare', 'Epic', 'Legendary'][it.r] + ' instrument · ' + PB.subject(it.sub).name, text: norm(it.d), href: '#gear', gear: it.id, w: 1 }));
     PAGES.forEach((p) => L.push({ type: 'Page', icon: '↗', title: p[1].replace(/^\S+\s/, ''), sub: 'Scibook page', text: '', href: '#' + p[0], w: 2 }));
     L.forEach((e) => { e.t = norm(e.title); e.o = norm(e.sub) + ' ' + e.text; });
     return L;
@@ -50,6 +51,7 @@
     if (e.sec != null) PB.pendingSection = e.sec;
     if (location.hash === e.href) PB.route(); else location.hash = e.href;
     // Glossary results open the glossary filtered to that term.
+    if (e.gear && PB.gear) setTimeout(() => PB.gear.show(e.gear), 300);
     if (e.type === 'Term') setTimeout(() => { const i = document.querySelector('.gl-search'); if (i) { i.value = e.title; i.dispatchEvent(new Event('input', { bubbles: true })); } }, 350);
   }
   function close() { if (ov) { ov.remove(); ov = null; document.removeEventListener('keydown', keys, true); } }
@@ -70,7 +72,7 @@
     if (ov) return;
     const input = h('input', { type: 'search', class: 'sr-input', placeholder: 'Search chapters, sections, labs, textbook chapters, terms…', 'aria-label': 'Search Scibook', autocomplete: 'off' });
     list = h('div', { class: 'sr-list', role: 'listbox' });
-    const hint = h('p', { class: 'sr-hint', text: 'Try “Krebs”, “Campbell 21”, “pKa”, “Diels–Alder”, “Fermi” or “garden”. ↑↓ to move, Enter to open, Esc to close.' });
+    const hint = h('p', { class: 'sr-hint', text: 'Try “Krebs”, “Campbell 21”, “pKa”, “Diels–Alder”, “Fermi” or “sextant”. ↑↓ to move, Enter to open, Esc to close.' });
     ov = h('div', { class: 'reward-ov sr-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Search', onclick: (e) => { if (e.target === ov) close(); } }, [h('div', { class: 'sr-box' }, [input, hint, list])]);
     document.body.appendChild(ov);
     const run = () => { results = search(input.value); sel = 0; hint.style.display = input.value.trim() ? 'none' : ''; draw(); if (input.value.trim() && !results.length) list.appendChild(h('p', { class: 'sr-none', text: 'Nothing found. Try fewer or shorter words.' })); };

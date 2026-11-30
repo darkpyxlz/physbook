@@ -29,6 +29,7 @@
     let x = Math.random() * 100, r = 0;
     for (r = 0; r < 5; r++) { if (x < w[r]) break; x -= w[r]; }
     if (r > 4) r = 4;
+    if (r < 4 && PB.gearPerk && Math.random() < PB.gearPerk('card')) r++;
     pity.e++; pity.l++;
     if (pity.l >= PITY_LEG) r = 4; else if (pity.e >= PITY_EPIC && r < 3) r = 3;
     if (r >= 3) pity.e = 0; if (r === 4) pity.l = 0;

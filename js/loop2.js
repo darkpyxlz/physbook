@@ -21,7 +21,7 @@
   /* ---------- Double XP boosts ---------- */
   PB.boostActive = () => (L2().boostUntil || 0) > Date.now();
   PB.grantBoost = function (n, why) { L2().boosts += n || 1; PB.save(); if (PB.toast) PB.toast('<span class="tx">⚡ 2×</span> Double XP boost earned' + (why ? ' · ' + why : '') + '. Activate it when you are ready to study.', 'badge-t'); if (PB.renderHUD) PB.renderHUD(); };
-  PB.activateBoost = function () { const l = L2(); if (!l.boosts || PB.boostActive()) return false; l.boosts--; l.boostUntil = Date.now() + BOOST_MIN * 60000; PB.save(); if (PB.celebrate) PB.celebrate(60); if (PB.toast) PB.toast('<span class="tx">⚡ 2×</span> Double XP for ' + BOOST_MIN + ' minutes. Go!', 'badge-t'); if (PB.renderHUD) PB.renderHUD(); return true; };
+  PB.activateBoost = function () { const l = L2(); if (!l.boosts || PB.boostActive()) return false; const mins = BOOST_MIN + (PB.gearPerk ? Math.round(PB.gearPerk('boost')) : 0); l.boosts--; l.boostUntil = Date.now() + mins * 60000; PB.save(); if (PB.celebrate) PB.celebrate(60); if (PB.toast) PB.toast('<span class="tx">⚡ 2×</span> Double XP for ' + mins + ' minutes. Go!', 'badge-t'); if (PB.renderHUD) PB.renderHUD(); return true; };
   setInterval(() => { if (L2().boostUntil && PB.renderHUD) { if (!PB.boostActive()) { L2().boostUntil = 0; PB.save(); } PB.renderHUD(); } }, 20000);
 
   /* ---------- Mastery levels ---------- */
