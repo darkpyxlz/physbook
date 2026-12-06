@@ -16,7 +16,7 @@
     return l;
   }
   const today = () => PB.today();
-  const give = (k, n, why) => { if (PB.wallet) PB.wallet.give(k, n, why, true); };
+  const give = (k, n, why, key) => { if (PB.wallet) PB.wallet.give(k, n, why, true, key); };
 
   /* ---------- Double XP boosts ---------- */
   PB.boostActive = () => (L2().boostUntil || 0) > Date.now();
@@ -86,7 +86,7 @@
     if (l.monthly[m] || monthXP() < MONTH_XP) return;
     l.monthly[m] = Date.now(); PB.save();
     give('gems', 50, 'monthly challenge');
-    if (PB.openBox) setTimeout(() => PB.openBox('premium', 'monthly challenge'), 600);
+    if (PB.openBox) setTimeout(() => PB.openBox('premium', 'monthly challenge', 'month:' + m), 600);
     if (PB.rewardModal) PB.rewardModal({ icon: '📅', eyebrow: 'Monthly challenge complete', title: monthName(m) + ' badge earned', text: 'You earned ' + MONTH_XP + ' XP this month. The badge stays in your collection on the Level & badges page.', rewards: [['gems', 50], ['chest', 'premium']], big: true });
   }
 
@@ -142,7 +142,7 @@
     function done() {
       const pass = right >= CH_N, l = L2(), first = pass && !l.crowns[chId];
       if (pass) { l.crowns[chId] = Date.now(); PB.save(); checkTiers(); }
-      if (first) { give('gems', 30, 'mastery'); give('coins', 40, 'mastery'); }
+      if (first) { give('gems', 30, 'mastery'); give('coins', 40, 'mastery', 'crown:' + chId); }
       stage.appendChild(h('section', { class: 'session-end' + (pass ? ' perfect' : '') }, [
         h('div', { class: 'session-ico', text: pass ? '👑' : '💪' }),
         h('h2', { text: pass ? 'Chapter mastered!' : right + ' of ' + CH_N + ': not quite yet' }),

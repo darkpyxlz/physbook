@@ -34,14 +34,16 @@
       box.appendChild(h('div', { class: 'predict-head' }, [h('span', { class: 'predict-ico', text: '🎯' }), h('div', {}, [h('div', { class: 'eyebrow', text: 'Predict, then test' + (s && s.done ? '' : ' · stake coins on it') }), h('h3', { html: spec.q })])]));
       if (!s) {
         let pick = -1, stake = 10;
+        // a payout this chapter already made (before a reset) can't pay again, so there is nothing to stake
+        const paidOnce = !!(PB.wallet.shared && PB.wallet.shared() && window.Coins.minted('scibook:predict:' + ch.id));
         const opts = h('div', { class: 'predict-opts' });
         order.forEach((i, k) => opts.appendChild(h('button', { class: 'opt', type: 'button', html: '<span class="opt-key">' + String.fromCharCode(65 + k) + '</span> ' + spec.o[i], onclick: (e) => { pick = i; opts.querySelectorAll('.opt').forEach((b) => b.classList.remove('sel')); e.currentTarget.classList.add('sel'); lock.disabled = false; } })));
         const stakes = h('div', { class: 'predict-stakes' }, [h('small', { text: 'Stake: ' })]);
-        STAKES.forEach((v) => stakes.appendChild(h('button', { class: 'tag-chip' + (v === stake ? ' on' : ''), type: 'button', disabled: v > PB.wallet.coins() ? 'disabled' : null, text: v ? '◉ ' + v : 'Just for fun', onclick: (e) => { stake = v; stakes.querySelectorAll('.tag-chip').forEach((b) => b.classList.remove('on')); e.target.classList.add('on'); } })));
-        if (PB.wallet.coins() < 10) stake = 0;
+        STAKES.forEach((v) => stakes.appendChild(h('button', { class: 'tag-chip' + (v === stake ? ' on' : ''), type: 'button', disabled: v > PB.wallet.coins() || (v && paidOnce) ? 'disabled' : null, text: v ? '◉ ' + v : 'Just for fun', onclick: (e) => { stake = v; stakes.querySelectorAll('.tag-chip').forEach((b) => b.classList.remove('on')); e.target.classList.add('on'); } })));
+        if (PB.wallet.coins() < 10 || paidOnce) stake = 0;
         const lock = h('button', { class: 'btn primary', type: 'button', disabled: 'disabled', text: 'Lock in my prediction', onclick: () => {
           if (pick < 0) return;
-          if (stake && !PB.wallet.spend('coins', stake)) stake = 0;
+          if (stake && !PB.wallet.spend('coins', stake, 'Prediction stake')) stake = 0;
           P()[ch.id] = { pick: pick, stake: stake, t: Date.now(), used: 0 }; PB.save(); draw();
         } });
         box.append(opts, stakes, h('div', { class: 'hero-cta' }, [lock, h('small', { class: 'predict-note', text: 'Right pays back ' + multText() + ' your stake. You have ◉ ' + PB.wallet.coins() + '.' })]));
@@ -69,7 +71,7 @@
     function reveal() {
       const s = P()[ch.id]; if (!s || s.done) return;
       s.done = Date.now(); s.ok = s.pick === spec.a; PB.save();
-      if (s.ok) { if (s.stake) { s.paid = Math.round(s.stake * mult()); PB.save(); PB.wallet.give('coins', s.paid, 'prediction', true); } PB.addXP(5, 'Prediction right'); }
+      if (s.ok) { if (s.stake) { s.paid = Math.round(s.stake * mult()); PB.save(); PB.wallet.give('coins', s.paid, 'prediction', true, 'predict:' + ch.id); } PB.addXP(5, 'Prediction right'); }
       else PB.addXP(3, 'Tested a prediction');
       PB.emit({ type: 'prediction', chapter: ch.id, ok: s.ok });
       draw();

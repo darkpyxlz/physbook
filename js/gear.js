@@ -86,7 +86,7 @@
     const gd = s.garden, g = G();
     const refund = Math.max(0, Math.round((gd.coinsOut || 0) - (gd.coinsIn || 0))), species = Object.keys(gd.herb || {}).length;
     delete s.garden;
-    if (refund) give0('coins', refund, 'garden refund', true);
+    if (refund) give0('coins', refund, 'garden refund', true, 'garden-refund');
     g.tickets += species;
     PB.save();
     if ((refund || species) && PB.rewardModal) setTimeout(() => PB.rewardModal({ icon: '🔬', eyebrow: 'The science garden has closed', title: 'Meet the lab equipment', text: 'Pull for real scientific instruments with pull tickets and level them up with coins in <a href="#gear">Lab equipment</a>. You get back what the garden cost you, minus what harvests paid, and a pull ticket for every species in your herbarium.', rewards: [refund ? ['coins', refund] : null, species ? ['ticket', species] : null].filter(Boolean), button: 'Great', big: true }), 1500);
@@ -150,12 +150,12 @@
     if (b > 0) bonusXP(b, 'Lab gear' + (it ? ' · ' + it.n : ''));
   });
   // Coin perk: every coin you earn, except refunds and returned stakes, is topped up.
-  PB.wallet.give = function (kind, n, why, quiet) {
+  PB.wallet.give = function (kind, n, why, quiet, key) {
     if ((kind === 'coins' || kind === 'gold') && n > 0 && why !== 'prediction') {
       const b = sround(n * perk('coins'));
       if (b > 0) { n += b; G().stats.coins += b; }
     }
-    return give0.call(this, kind, n, why, quiet);
+    return give0.call(this, kind, n, why, quiet, key);
   };
 
   /* ---------- Pulling (tickets only; gems cover a shortfall) ---------- */
@@ -182,11 +182,11 @@
     if (it.supply) {
       if (it.supply === 'boost') { const l = S().loop2 || (S().loop2 = {}); l.boosts = (l.boosts || 0) + 1; res.note = '+1 Double XP boost'; }
       else if (it.supply === 'freeze') { const l = S().loop || (S().loop = {}); if ((l.freezes || 0) < 2) { l.freezes = (l.freezes || 0) + 1; res.note = '+1 streak freeze'; } else { give0('gems', 10, null, true); res.note = 'Freezes full: 💎 10'; } }
-      else if (it.supply === 'coins') { give0('coins', 50, null, true); res.note = '◉ +50'; }
+      else if (it.supply === 'coins') { give0('coins', 50, 'lab equipment: coin pouch', true); res.note = '◉ +50'; }
       else { give0('gems', 8, null, true); res.note = '💎 +8'; }
     } else {
       const had = g.own[it.id] || 0;
-      if (had >= 5) { give0('coins', RECYCLE[it.r], null, true); g.stats.recycled += RECYCLE[it.r]; res.mk = 5; res.note = 'Mk V already: ◉ +' + RECYCLE[it.r]; }
+      if (had >= 5) { give0('coins', RECYCLE[it.r], 'lab equipment: recycled ' + it.n, true); g.stats.recycled += RECYCLE[it.r]; res.mk = 5; res.note = 'Mk V already: ◉ +' + RECYCLE[it.r]; }
       else {
         g.own[it.id] = had + 1; res.mk = had + 1;
         if (!had) { res.isNew = true; g.seen[it.id] = 0; if (!equipped(it.sub)) { g.eq[it.sub] = it.id; res.equipped = true; } }
@@ -223,7 +223,7 @@
   function levelUp(id) {
     const it = BY[id], g = G();
     if (!it || it.supply || !g.own[id] || lvOf(id) >= LV_MAX) return false;
-    if (!PB.wallet.spend('coins', lvCost(it))) return false;
+    if (!PB.wallet.spend('coins', lvCost(it), 'Lab equipment: ' + it.n + ' to Lv ' + (lvOf(id) + 1))) return false;
     g.lv[id] = lvOf(id) + 1; PB.save();
     if (PB.renderHUD) PB.renderHUD();
     if (PB.checkBadges) PB.checkBadges();

@@ -147,6 +147,7 @@ plus Polaris). Every other star is shown by its official designation: Bayer lett
   ship speed (Orbital mechanics), research (Telescopes), trade routes (Light), the star bonuses themselves (+50% for
   Stars), costs (Magnitudes), storage (Evolution), fleet slots (Solar system), and revenue (Galaxies, Cosmology).
 - **Petitions**: colonies sometimes ask for an upgrade, an expansion or a collection, and reward you for it.
+- **Coin Exchange** (the coin button, key `K`): coins are earned only by learning in [Scibook](https://darkpyxlz.github.io/physbook/), and Firmament shares them with Meridian, Cytos and ChemCorp through `/wallet/coins.js` at the site root. Spend them on a venture round (an hour of revenue and research, three a day), rushing the current technology, an investor roadshow (revenue doubled for 6 hours) or up to two chartered freighters (a fleet slot each). Coins never buy charts. Without the wallet, for example under `npm run serve`, the button is hidden.
 
 Progress autosaves to `localStorage`, with three manual slots and JSON export/import (Menu). Time away is
 simulated when you come back (revenue up to each storage cap, colony ships, survey missions and technology).
@@ -161,6 +162,7 @@ Keys are ignored while you type in a text box, and window keys toggle (press aga
 | Key | Does |
 |---|---|
 | `C` `Q` `S` `O` `T` `B` `A` `F` | Codex, Quests, Sky School, Corporation overview, Technology, Buildings catalogue, Olympiad Academy, Fleets |
+| `K` | Coin Exchange (when the shared coin wallet is available) |
 | `Esc` | Close the window, finish redrawing, deselect; with nothing to close it opens the menu |
 | `Space` | **Expand**: send a colony ship to the selected star, survey the selected Messier object (then study it in depth), or otherwise send a ship to the best-paying new star (next to the selected colony if one is selected). It never queues a charter on its own: with every ship out it asks you to pick a star |
 | `Shift` `Space` | Send a ship to the best new star for every idle ship |

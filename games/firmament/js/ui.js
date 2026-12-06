@@ -8,7 +8,7 @@
   const AUTOSAVE = 'firmament.autosave.v1';
   const SLOT = n => 'firmament.slot' + n + '.v1';
 
-  const ui = { lastReady: 0, lastTech: null, sel: null, redraw: null, hint: false, flashes: [], frontier: new Set(), takeover: new Set(), borders: true, skyLayer: true, started: false, modal: null, tab: null, filter: {}, lastLog: 0, held: new Map(), fast: false };
+  const ui = { coins: 0, lastReady: 0, lastTech: null, sel: null, redraw: null, hint: false, flashes: [], frontier: new Set(), takeover: new Set(), borders: true, skyLayer: true, started: false, modal: null, tab: null, filter: {}, lastLog: 0, held: new Map(), fast: false };
   try { ui.borders = localStorage.getItem('firmament.borders') !== '0'; } catch (e) { /* no storage: borders stay on */ }
   try { ui.skyLayer = localStorage.getItem('firmament.skylayer') !== '0'; } catch (e) { /* no storage: the layer stays on */ }
   { const bb = document.querySelector('#borders-btn'); if (bb) bb.classList.toggle('off', !ui.borders); const sb = document.querySelector('#sky-btn'); if (sb) sb.classList.toggle('off', !ui.skyLayer); }
@@ -492,9 +492,11 @@
   }
   function renderHud() {
     const S = G.state, D = G.d;
-    setText('#r-cash', money(S.cash)); setText('#r-cash-rate', '+' + rateText(D.totalRate));
+    const boosted = S.coinShop && S.coinShop.boost > 0; // investor roadshow: revenue doubled
+    setText('#r-cash', money(S.cash)); setText('#r-cash-rate', '+' + rateText(D.totalRate * (boosted ? 2 : 1)) + (boosted ? ' ×2' : ''));
     setText('#r-res', fmt(S.research)); setText('#r-res-rate', '+' + fmt(D.totalRes * 3600) + '/h');
     setText('#r-charts', String(haveCharts()));
+    if (window.Coins && $('#r-coins')) setText('#r-coins', Coins.format(ui.coins));
     setText('#r-fleet', S.fleets.length + '/' + D.slots); setText('#r-queue', S.orders.length ? S.orders.length + ' queued' : '');
     const ch = priceChange();
     setText('#corp-name', S.corp.name);
@@ -539,6 +541,7 @@
     if (canGo) chips.push('<span class="chip" data-act="goto-frontier">➤ ' + idle + ' ship' + (idle === 1 ? '' : 's') + ' idle' + kb('N') + '</span>');
     else if (idle > 0) { const grab = [...ui.takeover].filter(t => G.canLaunchTo(t).ok); if (grab.length) chips.push('<span class="chip" data-act="goto-takeover">⚑ ' + plural(grab.length, 'rival star') + ' to take over' + kb('X') + '</span>'); }
     if (!S.tech.active && G.TECHS.some(t => G.techStatus(t.id) === 'available' && G.canStartTech(t.id).ok)) chips.push('<span class="chip cyan" data-act="open-corp-tech">⚗ lab idle: research available' + kb('T') + '</span>');
+    if (S.coinShop && S.coinShop.boost > 0) chips.push('<span class="chip gold" data-act="open-coins" title="Investor roadshow: revenue doubled">◈ Roadshow ×2 · ' + dur(S.coinShop.boost) + '</span>');
     if (S.market.kind) { const m = G.MARKETS[S.market.kind]; chips.push('<span class="chip" data-act="open-corp" title="' + esc(m.text) + '">◈ ' + esc(m.name) + ' · ' + dur(S.market.remaining) + '</span>'); }
     for (const x of G.showersNow()) if (x.colonies && x.activity >= 0.4) { const i = G.YearSky.SHOWERS.findIndex(q => q.id === x.id); chips.push('<span class="chip" data-act="goto-shower" data-i="' + i + '" title="A meteor shower is running: colonies near its radiant earn more">☄ ' + esc(G.YearSky.SHOWERS[i].name) + ' +' + Math.round(x.boost * 100) + '% at ' + plural(x.colonies, 'colony', 'colonies') + '</span>'); }
     const ready = QU.readyCount();
@@ -1063,6 +1066,48 @@
     body.innerHTML = h;
   }
 
+  // ---------------------------------------------------------------- coin exchange
+  // Coins are earned only by learning in Scibook and kept in the wallet that every darkpyxlz game shares (/wallet/coins.js).
+  const COIN_ITEMS = [
+    { id: 'venture', icon: '$', name: 'Venture round', desc: o => 'Instant cash worth an hour of revenue (' + money(o.cash) + ' now) and an hour of research (' + fmt(o.research) + ' RP). Three a day.', note: o => (o.ok ? plural(o.left, 'round') + ' left today' : '') },
+    { id: 'rush', icon: '⚗', name: 'Rush research', desc: o => (o.tech ? 'Finish ' + o.tech + ' now instead of in ' + dur(o.remaining) + '.' : 'Finish the technology being researched at once.') + ' The price follows the time left.', note: () => '' },
+    { id: 'boost', icon: '◈', name: 'Investor roadshow', desc: () => 'Revenue doubled for 6 hours, while you play and while you are away. Storage caps still apply, so keep collecting. Books up to 12 hours ahead.', note: o => (o.left > 0 ? dur(o.left) + ' left' : '') },
+    { id: 'slot', icon: '➤', name: 'Chartered freighter', desc: () => 'One more ship slot for this company, for good. Two at most.', note: o => (o.owned ? o.owned + ' of 2 chartered' : '') },
+  ];
+  function openCoins() { openModal({ id: 'coins', title: 'Coin Exchange', tabs: null, live: true, render: renderCoins }); }
+  function renderCoins(body) {
+    if (!window.Coins) { body.innerHTML = '<div class="muted">The coin wallet is not available here.</div>'; return; }
+    let h = '<div class="callout">Coins are earned by learning in <a href="' + esc(Coins.links.earn) + '" target="_blank" rel="noopener">Scibook</a> and shared with Meridian, Cytos and ChemCorp. They never buy charts, which still come only from Sky School. What you buy belongs to this company: winding it up or loading another save loses it.</div>';
+    h += '<div class="stat-grid"><div class="stat"><b class="gold">' + Coins.icon(16) + ' ' + Coins.format(ui.coins) + '</b><span>coins to spend</span></div></div><div class="techgrid">';
+    for (const it of COIN_ITEMS) {
+      const o = G.shopOffer(it.id), can = o.ok && ui.coins >= o.price, note = it.note(o);
+      h += '<div class="tech' + (o.ok ? ' available' : ' locked') + '"><div class="row"><b class="grow">' + it.icon + ' ' + esc(it.name) + '</b>' + (note ? '<span class="badge gold">' + esc(note) + '</span>' : '') + '</div>';
+      h += '<div class="muted tiny">' + esc(it.desc(o)) + '</div>';
+      if (!o.ok) h += '<div class="tiny bad">' + esc(o.msg) + '</div>';
+      h += '<div class="row tiny" style="margin-top:4px"><span class="grow"></span><button class="btn small gold" data-act="coin-buy" data-id="' + it.id + '"' + (can ? '' : ' disabled') + '>' + Coins.icon(13) + ' ' + Coins.format(o.price) + ' coins</button></div></div>';
+    }
+    body.innerHTML = h + '</div>';
+  }
+  function buyCoinItem(id) {
+    if (!window.Coins) { toast('The coin wallet is not available here.', 'bad'); return; }
+    const o = G.shopOffer(id), it = COIN_ITEMS.find(x => x.id === id);
+    if (!o.ok) { toast(o.msg, 'bad'); return; }
+    if (!Coins.can(o.price)) { toast('That needs ' + Coins.format(o.price) + ' coins. Earn them by learning in Scibook.', 'bad'); return; }
+    const before = G.serialize();
+    let r = null;
+    // The wallet takes the coins first and gives them back if this returns false or throws.
+    const ok = Coins.purchase(o.price, it ? it.name : id, () => {
+      r = G.buyShop(id);
+      if (!r.ok) return false;
+      if (writeKey(AUTOSAVE)) return true;
+      G.load(JSON.parse(before)); // the game could not be saved: undo the purchase, and the wallet refunds the coins
+      r = { ok: false, msg: 'The game could not be saved here, so nothing was bought.' };
+      return false;
+    });
+    if (ok) { if (!r.quiet) toast(r.msg, 'good'); }
+    else toast((r && r.msg) || 'The purchase did not go through.', 'bad');
+  }
+
   // ---------------------------------------------------------------- menu
   function slotHtml(n) {
     const d = readKey(SLOT(n));
@@ -1124,6 +1169,7 @@
     'newgame': el => { const inp = $('#corp-input'); G.newGame(+el.dataset.i, inp && inp.value); beginSession(G.state, true); },
     'open-codex': () => openCodex(), 'open-menu': () => openMenu(), 'open-fleets': () => openFleets(), 'open-school': () => openSchool(), 'open-quests': () => openQuests(),
     'open-corp': () => openCorp(), 'open-corp-tech': () => openCorp('tech'), 'open-learning': () => openCodex('learning'),
+    'open-coins': () => openCoins(), 'coin-buy': el => buyCoinItem(el.dataset.id),
     'rename-corp': () => { const inp = $('#corp-rename'); const r = G.setCorpName(inp && inp.value); toast(r.msg, r.ok ? 'good' : 'bad'); },
     'start-tech': el => { const r = G.startTech(el.dataset.id); toast(r.msg, r.ok ? 'good' : 'bad'); },
     'build': el => { const r = G.build(+el.dataset.i, el.dataset.id); toast(r.msg, r.ok ? 'good' : 'bad'); },
@@ -1180,10 +1226,10 @@
     'slot-save': el => { writeKey(SLOT(+el.dataset.n)) ? toast('Saved to slot ' + el.dataset.n + '.', 'good') : flagSaveError(); renderModal(); },
     'slot-load': el => { const d = readKey(SLOT(+el.dataset.n)); if (d && confirm('Load slot ' + el.dataset.n + '? Unsaved progress will be lost.')) { closeModal(); beginSession(d, false); } },
     'export': () => { download('firmament-' + new Date().toISOString().slice(0, 10) + '.json', G.serialize()); },
-    'reset': () => { if (confirm('Wind up this company and start again? Export first if you want a backup.')) { ui.started = false; /* stops the unload autosave from writing the old game back */ try { localStorage.removeItem(AUTOSAVE); } catch (e) { } closeModal(); location.reload(); } },
+    'reset': () => { if (confirm('Wind up this company and start again? Export first if you want a backup.' + (window.Coins ? ' Your coins stay in the shared wallet, but what this company bought with them is lost.' : ''))) { ui.started = false; /* stops the unload autosave from writing the old game back */ try { localStorage.removeItem(AUTOSAVE); } catch (e) { } closeModal(); location.reload(); } },
   };
   // after these actions the modal swaps itself, so it must not be re-rendered again by the click handler
-  const NO_RERENDER = ['open-academy', 'academy-practise', 'open-const', 'tab', 'filter', 'goto-star', 'goto-messier', 'goto-const', 'goto-shower', 'close-modal', 'open-codex', 'open-menu', 'open-corp', 'open-corp-tech', 'open-learning', 'open-school', 'open-quests', 'open-fleets', 'school-review', 'slot-load', 'reset'];
+  const NO_RERENDER = ['open-coins', 'open-academy', 'academy-practise', 'open-const', 'tab', 'filter', 'goto-star', 'goto-messier', 'goto-const', 'goto-shower', 'close-modal', 'open-codex', 'open-menu', 'open-corp', 'open-corp-tech', 'open-learning', 'open-school', 'open-quests', 'open-fleets', 'school-review', 'slot-load', 'reset'];
   function afterAct(name) {
     if (!ui.started) return;
     scheduleSave(); renderHud(); renderPanel();
@@ -1214,6 +1260,7 @@
       [['B'], 'Buildings catalogue'],
       [['A'], 'Olympiad Academy: topics, levels and study pages'],
       [['F'], 'Fleets and queued charters'],
+      ...(window.Coins ? [[['K'], 'Coin Exchange: spend coins earned by learning in Scibook']] : []),
       [['?'], 'This list'],
       [['Esc'], 'Close the window, finish redrawing, or deselect. With nothing to close it opens the menu'],
     ]],
@@ -1327,6 +1374,7 @@
       case 'b': toggleCorp('buildings'); return true;
       case 'a': ui.academy.topic = null; toggleCorp('academy'); return true;
       case 'f': toggleModal('fleets', openFleets); return true;
+      case 'k': if (!window.Coins) return false; toggleModal('coins', openCoins); return true;
       case '?': case '/': toggleMenu('keys'); return true;
     }
     return false;
@@ -1522,6 +1570,11 @@
   resize();
   ui.started = false;
   showStart();
+  if (window.Coins && $('#coin-btn')) { // the shared coin wallet: filled in Scibook, spent here in the Coin Exchange
+    $('#coin-ico').innerHTML = Coins.icon(15); $('#coin-btn').hidden = false;
+    ui.coins = Coins.balance();
+    Coins.on(b => { ui.coins = b; if (ui.started) renderHud(); });
+  }
   requestAnimationFrame(frame);
   window.__firmament = { G, sky, ui, QZ, QU };
 })();

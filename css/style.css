@@ -1757,3 +1757,23 @@ a.cc-tab { text-decoration: none; color: inherit; }
 .rail-search { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 @media (max-width: 560px) { .rail-wallet { display: block; } .hud-search { display: none; } }
 @media (min-width: 561px) { .rail-search { display: none; } }
+/* ---------- Coins & games (#coins, js/coinshop.js) ---------- */
+.today-card.coins { background: linear-gradient(135deg, color-mix(in srgb, #f2b632 16%, var(--surface)), var(--surface)); }
+.coins-view .stat-row { margin-top: 18px; }
+.today.coin-games { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+.coin-game h3 { font-size: 17px; line-height: 1.3; }
+.coin-game-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.coin-note { color: var(--ink-2); font-size: 14px; margin: 4px 0 0; }
+.coin-earn { display: grid; gap: 6px; }
+.coin-earn-row { display: grid; grid-template-columns: 28px 150px 1fr; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); }
+.coin-earn-row span:last-child { color: var(--ink-2); font-size: 14px; }
+.coin-log { display: grid; gap: 4px; }
+.coin-log-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.coin-log-row b { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--good); }
+.coin-log-row.spend b { color: var(--ink); }
+.coin-log-row small { color: var(--ink-3); font-size: 12.5px; }
+@media (max-width: 560px) {
+  .today.coin-games { grid-template-columns: 1fr; }
+  .coin-earn-row { grid-template-columns: 28px 1fr; }
+  .coin-earn-row span:last-child { grid-column: 2; }
+}

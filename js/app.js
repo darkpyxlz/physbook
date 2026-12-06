@@ -120,7 +120,7 @@
       S().theme = isDark() ? 'light' : 'dark'; PB.save(); applyTheme(); renderHUD(); PB.emit({ type: 'theme' });
     } });
     const tix = PB.gear ? PB.gear.tickets() : 0;
-    const gold = PB.wallet ? h('a', { class: 'hud-gold', href: '#gear', title: 'Coins, gems and pull tickets: spend them on lab equipment', html: '<span class="coin">◉</span>' + PB.wallet.coins() + ' <span class="coin">💎</span>' + PB.wallet.gems() + (tix ? ' <span class="coin">🎟</span>' + tix : '') }) : null;
+    const gold = PB.wallet ? h('a', { class: 'hud-gold', href: '#coins', title: 'Coins, earned by learning and spent here or in Meridian, Cytos, ChemCorp and Firmament; gems and pull tickets for lab equipment', html: '<span class="coin">◉</span>' + PB.wallet.coins() + ' <span class="coin">💎</span>' + PB.wallet.gems() + (tix ? ' <span class="coin">🎟</span>' + tix : '') }) : null;
     box.append(lvl, st);
     if (gold) box.append(gold);
     box.append(th);
@@ -133,12 +133,12 @@
     nav.innerHTML = '';
     const link = function (id, mark, name, extra) { return h('a', { class: 'rail-link' + (activeId === id ? ' active' : ''), href: '#' + id }, [h('span', { class: 'rail-num', text: mark }), h('span', { class: 'rail-name', text: name }), extra || null]); };
     // Phones hide the header wallet and search, so the drawer carries them.
-    if (PB.wallet) nav.appendChild(h('a', { class: 'rail-wallet', href: '#gear', html: '◉ ' + PB.wallet.coins() + ' &nbsp; 💎 ' + PB.wallet.gems() + (PB.gear ? ' &nbsp; 🎟 ' + PB.gear.tickets() : '') + ' <small>equipment</small>' }));
+    if (PB.wallet) nav.appendChild(h('a', { class: 'rail-wallet', href: '#coins', html: '◉ ' + PB.wallet.coins() + ' &nbsp; 💎 ' + PB.wallet.gems() + (PB.gear ? ' &nbsp; 🎟 ' + PB.gear.tickets() : '') + ' <small>coins &amp; games</small>' }));
     if (PB.openSearch) nav.appendChild(h('button', { class: 'rail-link rail-search', type: 'button', onclick: function () { setDrawer(false); PB.openSearch(); } }, [h('span', { class: 'rail-num', text: '🔍' }), h('span', { class: 'rail-name', text: 'Search' })]));
     nav.appendChild(h('div', { class: 'rail-group', text: 'Learn' }));
     [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['textbooks', '📘', 'Textbooks'], ['adapt', '🎯', 'Adaptive practice'], ['gym', '🏋', 'Practice gym'], ['arena', '⚔', 'Problem arena'], ['journal', '📓', 'Mistake journal']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     nav.appendChild(h('div', { class: 'rail-group', text: 'Collect' }));
-    [['gear', '🔬', 'Lab equipment'], ['cards', '🃏', 'Collections'], ['wild', '🌍', 'In the wild'], ['goal', '🔥', 'Daily goal & streak'], ['profile', '🏅', 'Level & badges']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
+    [['coins', '◉', 'Coins & games'], ['gear', '🔬', 'Lab equipment'], ['cards', '🃏', 'Collections'], ['wild', '🌍', 'In the wild'], ['goal', '🔥', 'Daily goal & streak'], ['profile', '🏅', 'Level & badges']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     nav.appendChild(h('div', { class: 'rail-group', text: 'Tools' }));
     [['code', '💻', 'Code lab'], ['solver', '∑', 'Equation board'], ['formulas', 'ƒ', 'Formula sheet'], ['glossary', 'Aa', 'Glossary']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     const cur = PB.chapter(activeId) || (S().lastChapter && PB.chapter(S().lastChapter));
@@ -806,7 +806,7 @@
       lad.appendChild(h('div', { class: 'ladder-row' + (i + 1 === L.level ? ' cur' : '') + (S().xp < lv.xp ? ' locked' : '') }, [h('span', { class: 'n', text: 'LV ' + (i + 1) }), h('span', { text: lv.title }), h('span', { class: 'x', text: lv.xp + ' XP' })]));
     });
     wrap.appendChild(lad);
-    wrap.appendChild(h('div', { class: 'section-head' }, [h('h2', { text: 'Move or reset progress' }), h('p', { text: 'Progress lives in this browser only.' })]));
+    wrap.appendChild(h('div', { class: 'section-head' }, [h('h2', { text: 'Move or reset progress' }), h('p', { text: 'Progress lives in this browser only. An export also carries your coins.' })]));
     const ta = h('textarea', { id: 'progress-data', 'aria-label': 'Progress data', placeholder: 'Press Export to get your progress as text, or paste exported text here and press Import.' });
     const msg = h('p', { style: 'font-size:13.5px;color:var(--ink-2);margin:8px 0 0' });
     const tools = h('div', { class: 'data-tools' }, [
@@ -820,7 +820,7 @@
       } }),
       h('button', { class: 'btn small warn', type: 'button', text: 'Reset all progress', onclick: function () {
         msg.innerHTML = '';
-        msg.append('This erases all XP, solved problems and badges. ', h('button', { class: 'btn small warn', type: 'button', text: 'Erase everything', onclick: function () { PB.resetProgress(); renderHUD(); viewProfile(); } }), ' ', h('button', { class: 'btn small', type: 'button', text: 'Cancel', onclick: function () { msg.textContent = ''; } }));
+        msg.append('This erases all XP, solved problems and badges. Your coins stay in your wallet. ', h('button', { class: 'btn small warn', type: 'button', text: 'Erase everything', onclick: function () { PB.resetProgress(); renderHUD(); viewProfile(); } }), ' ', h('button', { class: 'btn small', type: 'button', text: 'Cancel', onclick: function () { msg.textContent = ''; } }));
       } }),
       ta
     ]);

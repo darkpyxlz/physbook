@@ -23,6 +23,8 @@
   const DEV_LEVELS = 3;   // total development levels per colony for a "developed" constellation
   const MASTER_LEVELS = 9; // ... and for a "mastered" one
 
+  // Coin-shop prices (in coins from the shared wallet) and limits. See shopOffer() and buyShop().
+  const SHOP = Object.freeze({ venturePrice: 80, ventureDaily: 3, rushMin: 20, rushPerHour: 8, boostPrice: 150, boostSecs: 21600, boostMax: 43200, slotPrices: Object.freeze([250, 500]) });
   const CFG = {
     startCash: 100, startResearch: 8, baseOutput: 0.068,
     secPerDeg: 6,
@@ -147,6 +149,7 @@
     function blankStats() { return { collected: 0, auto: 0, claimed: 0, launched: 0, upgrades: 0, eventsDone: 0, perfect: 0, restoredRoutes: 0, petitionsDone: 0, collects: 0, routeUps: 0, built: 0, buildUps: 0, techs: 0, demolished: 0, marketEvents: 0, flagCollects: 0, flagCash: 0, takeovers: 0, flagTakeovers: 0, capitals: 0, acquired: 0, starsLost: 0, repelled: 0, reclaimed: 0, reinforced: 0, chartsEarned: 0, chartsSpent: 0 }; }
     function blankQuiz() { return { const: {}, star: {}, messier: {}, astro: {}, stats: { answered: 0, correct: 0, rounds: 0, perfect: 0, bestStreak: 0 } }; }
     function blankMarket() { return { kind: null, remaining: 0, nextIn: rand(CFG.marketFirstDelay), price: 10, hi: 10, hist: [10], priceTimer: 0 }; }
+    function blankShop() { return { day: 0, n: {}, boost: 0, slots: 0 }; } // coin shop: purchases today, roadshow seconds left, chartered freighters
     function blankState(home, corpName) {
       return {
         version: SAVE_VERSION, created: nowFn(), saved: nowFn(), clock: 0, active: 0,
@@ -159,6 +162,7 @@
         events: [], eventTimer: rand(CFG.eventFirstDelay), petitions: [], petitionTimer: rand(CFG.petitionGap),
         notes: {}, quiz: blankQuiz(), academy: { lvl: {} }, log: [], evSeq: 0, petitionSeq: 0, fleetSeq: 0, orderSeq: 0,
         stats: blankStats(),
+        coinShop: blankShop(),
       };
     }
     const rand = ([a, b]) => a + rng() * (b - a);
@@ -233,6 +237,10 @@
       S.market = Object.assign(blankMarket(), S.market);
       S.owner = S.owner || {}; S.showers = S.showers || {}; S.comets = S.comets || {}; S.skyKey = S.skyKey || 0;
       S.raids = S.raids || []; S.raidSeq = S.raidSeq || 0; S.guard = S.guard || {}; S.occupied = S.occupied || {};
+      S.coinShop = Object.assign(blankShop(), S.coinShop);
+      if (!S.coinShop.n || typeof S.coinShop.n !== 'object') S.coinShop.n = {};
+      S.coinShop.boost = Math.min(SHOP.boostMax, Math.max(0, +S.coinShop.boost || 0));
+      S.coinShop.slots = Math.min(SHOP.slotPrices.length, Math.max(0, Math.floor(+S.coinShop.slots || 0)));
       const hadRivals = Array.isArray(S.rivals) && S.rivals.length > 0;
       if (!hadRivals) S.rivals = [];
       for (const r of S.rivals) { r.raidCredit = r.raidCredit || 0; r.raidCool = r.raidCool || 0; r.captured = r.captured || 0; r.repelled = r.repelled || 0; }
@@ -397,7 +405,7 @@
       }
       let manual = 0; for (const i of claimed) manual += accr[i] * (1 - auto[i]);
       const manualShare = totalRate > 0 ? manual / totalRate : 1; // the part of your income that waits for a visit
-      const slots = CFG.baseSlots + Math.floor(beacons / 5 + P.slots + yardSlots + launchSlots + 1e-9);
+      const slots = CFG.baseSlots + ((S.coinShop && S.coinShop.slots) || 0) + Math.floor(beacons / 5 + P.slots + yardSlots + launchSlots + 1e-9); // + chartered freighters
       D = { showerMul, showers, claimed, P, M, dis, rate, resRate, cap, auto, autoRes, accr, homeOf, tribs, manualShare, starK, yardSpeed, speedB, revB, coverage, routeMul, routes, totalRate, totalRes, slots, globalOut, resMul, buildingCount, count: claimed.length };
       // promotions
       const rk = rankInfo();
@@ -1079,19 +1087,70 @@
     }
     function useHint(evId) { const ev = S.events.find(e => e.id === evId); if (ev) ev.hint = true; }
 
+    // ---- coin shop. The UI pays for these with coins from the shared wallet, which only Scibook fills, by learning.
+    // Nothing here touches charts, Sky School or the Academy, and nothing changes until something is bought.
+    const shopDay = () => Math.floor(nowFn() / 86400e3);
+    function shopBook() { const c = S.coinShop; if (c.day !== shopDay()) { c.day = shopDay(); c.n = {}; } return c; }
+    function shopOffer(id) {
+      const c = shopBook();
+      if (id === 'venture') {
+        const used = c.n.venture || 0, ok = used < SHOP.ventureDaily;
+        const cash = Math.ceil(Math.max(claimCost(), D.totalRate * 3600)), research = Math.ceil(Math.max(20, D.totalRes * 3600));
+        return result(ok, ok ? '' : 'Three venture rounds a day. Come back tomorrow.', { price: SHOP.venturePrice, cash, research, left: SHOP.ventureDaily - used });
+      }
+      if (id === 'rush') {
+        const a = S.tech.active;
+        if (!a) return result(false, 'No research project is under way.', { price: SHOP.rushMin });
+        return result(true, '', { price: Math.max(SHOP.rushMin, Math.ceil(a.remaining / 3600 * SHOP.rushPerHour)), tech: TECH_BY_ID[a.id].name, remaining: a.remaining });
+      }
+      if (id === 'boost') {
+        const full = c.boost + SHOP.boostSecs > SHOP.boostMax + 1e-6;
+        return result(!full, full ? 'The roadshow is already booked up to its 12-hour limit.' : '', { price: SHOP.boostPrice, left: c.boost });
+      }
+      if (id === 'slot') {
+        const max = c.slots >= SHOP.slotPrices.length;
+        return result(!max, max ? 'You already charter the most freighters.' : '', { price: SHOP.slotPrices[Math.min(c.slots, SHOP.slotPrices.length - 1)], owned: c.slots });
+      }
+      return result(false, 'Unknown offer.', { price: 0 });
+    }
+    function buyShop(id) {
+      const o = shopOffer(id);
+      if (!o.ok) return o;
+      const c = S.coinShop;
+      if (id === 'venture') {
+        grant(o.cash, o.research); c.n.venture = (c.n.venture || 0) + 1;
+        log('Venture round: +$' + fmt(o.cash) + ' and +' + fmt(o.research) + ' RP.', 'coins');
+        return result(true, 'Venture round: +$' + fmt(o.cash) + ' and +' + fmt(o.research) + ' RP.');
+      }
+      if (id === 'rush') { S.tech.active.remaining = 0; arrive(); return result(true, 'Research complete: ' + o.tech + '.', { quiet: true }); } // completeTech() logs it
+      if (id === 'boost') {
+        c.boost += SHOP.boostSecs;
+        log('Investor roadshow: revenue doubled for the next ' + Math.round(c.boost / 3600) + ' hours.', 'market');
+        return result(true, 'Revenue doubled for the next ' + Math.round(c.boost / 3600) + ' hours.', { quiet: true });
+      }
+      if (id === 'slot') {
+        c.slots++; recalc(); if (dispatch()) recalc();
+        log('A chartered freighter joins the fleet: ' + D.slots + ' ship slots.', 'coins');
+        return result(true, 'A chartered freighter joins the fleet: ' + D.slots + ' ship slots.');
+      }
+      return o;
+    }
+
     // ---- time
     function nextArrival() {
       let t = Infinity;
       for (const f of S.fleets) t = Math.min(t, f.remaining);
       if (S.tech.active) t = Math.min(t, S.tech.active.remaining);
+      if (S.coinShop && S.coinShop.boost > 0) t = Math.min(t, S.coinShop.boost); // the roadshow ends exactly on time
       for (const r of S.rivals) if (rivalReady(r)) t = Math.min(t, Math.max(r.cool, 1e-6));
       return t;
     }
     function accrue(dt) {
       let w = 0, wi = 0;
+      const k = S.coinShop && S.coinShop.boost > 0 ? 2 : 1; // investor roadshow (coin shop): revenue doubled
       for (const i of D.claimed) {
         const s = S.stars[i], e = D.auto[i], er = D.autoRes[i];
-        const r = D.accr[i] * dt, ir = D.resRate[i] * dt;
+        const r = D.accr[i] * dt * k, ir = D.resRate[i] * dt;
         if (e > 0) w += r * e;   // cash banked straight into the wallet (Treasury technologies, Clearing House)
         if (er > 0) wi += ir * er; // research only by a Clearing House
         const cap = stockCap(i), icap = resCap(i);
@@ -1138,6 +1197,7 @@
       while (left > 1e-9 && guard++ < 100000) {
         const step = Math.min(left, Math.max(nextArrival(), 1e-6));
         accrue(step);
+        if (S.coinShop && S.coinShop.boost > 0 && (S.coinShop.boost -= step) <= 1e-9) { S.coinShop.boost = 0; log('The investor roadshow is over: revenue is back to normal.', 'market'); }
         for (const f of S.fleets) f.remaining -= step;
         if (S.tech.active) S.tech.active.remaining -= step;
         for (const r of S.rivals) if (rivalReady(r)) r.cool -= step;
@@ -1296,6 +1356,7 @@
       academy, academySync, academyLevels, Astro, YearSky, showerZone, showersNow, skyUpdate, now: () => nowFn(),
       rivals, rivalOf, starPrice, starRank, takeoverTargets, isLeadStar: i => !!isLead[i], RIVAL_COLORS,
       raidsNow, defenceOf, defenceParts, exposed, raidOdds, threatOf, guarded, canReinforce, reinforce, reinforceCost, occupiedInfo: i => S.occupied[i] || null, guardLeft: i => Math.max(0, (S.guard[i] || 0) - S.active),
+      shopOffer, buyShop, SHOP,
       serialize() { S.saved = nowFn(); return JSON.stringify(S); },
     };
   }

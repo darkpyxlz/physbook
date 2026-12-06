@@ -59,7 +59,7 @@
         k.miles[key] = Date.now(); PB.save();
         if (PB.wallet) PB.wallet.give('gems', gems, c.name, true);
         if (PB.rewardModal) PB.rewardModal({ icon: c.icon, eyebrow: c.name, title: t === 1 ? 'Collection complete!' : Math.round(t * 100) + '% collected', text: got + ' of ' + c.cards.length + ' cards.', rewards: [['gems', gems]].concat(t === 1 ? [['box', 'premium']] : []), big: t === 1 });
-        if (t === 1 && PB.openBox) setTimeout(() => PB.openBox('premium', c.name), 900);
+        if (t === 1 && PB.openBox) setTimeout(() => PB.openBox('premium', c.name, 'collection:' + c.id), 900);
       }
     });
   }

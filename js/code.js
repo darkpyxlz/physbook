@@ -656,7 +656,7 @@ onmessage = async function (e) {
         if (first) {
           PB.addXP(c.xp, 'Code challenge: ' + c.title);
           if (PB.toast) PB.toast('<span class="tx">✅ Accepted</span> ' + esc(c.title) + ' · +' + c.xp + ' XP', 'badge-t');
-          if (PB.wallet && PB.wallet.give) PB.wallet.give('coins', c.level === 'hard' ? 30 : c.level === 'medium' ? 15 : 8, 'code challenge', true);
+          if (PB.wallet && PB.wallet.give) PB.wallet.give('coins', c.level === 'hard' ? 30 : c.level === 'medium' ? 15 : 8, 'code challenge', true, 'code:' + c.id);
         }
         if (opts.onSolved) opts.onSolved(first);
       }

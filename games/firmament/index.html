@@ -30,6 +30,7 @@
   </button>
   <div class="grow"></div>
   <div class="hud-btns">
+    <button class="btn coin-btn" id="coin-btn" data-act="open-coins" title="Coin Exchange: spend coins earned by learning in Scibook (K)" aria-keyshortcuts="K" hidden><span id="coin-ico"></span><b id="r-coins">0</b><kbd class="k k-only">K</kbd></button>
     <button class="btn" data-act="open-quests" title="Quests and contracts (Q)" aria-keyshortcuts="Q">Quests<span class="qbadge" id="qbadge" hidden></span><kbd class="k k-only">Q</kbd></button>
     <button class="btn gold" data-act="open-school" title="Sky School: quizzes that pay charts, which colony ships need (S)" aria-keyshortcuts="S">Sky School<kbd class="k k-only">S</kbd></button>
     <button class="btn" data-act="open-codex" title="Codex: constellations, Messier objects, named stars and your learning progress (C)" aria-keyshortcuts="C">Codex<kbd class="k k-only">C</kbd></button>
@@ -62,6 +63,7 @@
 <div id="start" hidden></div>
 <noscript><p style="padding:2rem;color:#fff">Firmament needs JavaScript.</p></noscript>
 
+<script src="/wallet/coins.js" data-app="firmament"></script>
 <script src="js/data.js"></script>
 <script src="js/corp.js"></script>
 <script src="js/yearsky.js"></script>

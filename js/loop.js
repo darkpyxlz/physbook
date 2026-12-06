@@ -19,17 +19,29 @@
   const todayXP = () => S().activity[dayKey()] || 0;
 
   /* ---------- Paying rewards ---------- */
-  function pay(rewards, why) {
+  // key: names a one-time reward (a goal day, a star...), so that its coins pay at most once, even after a
+  // reset. The coin entries are paid together under that key. Returns the coins paid, or null if none were due.
+  function pay(rewards, why, key) {
+    let coins = 0, boxes = 0, got = null;
     rewards.forEach((r) => {
       if (r[0] === 'xp') PB.addXP(r[1], why);
-      else if (r[0] === 'box') { if (PB.openBox) setTimeout(() => PB.openBox(r[1], why), 400); }
+      else if (r[0] === 'box') { const bk = key ? key + ':box' + boxes++ : undefined; if (PB.openBox) setTimeout(() => PB.openBox(r[1], why, bk), 400); }
       else if (r[0] === 'boost') { if (PB.grantBoost) PB.grantBoost(r[1], why); }
       else if (r[0] === 'freeze') { const l = L(); l.freezes = Math.min(2, l.freezes + r[1]); PB.save(); }
       else if (r[0] === 'ticket') { if (PB.gear) PB.gear.addTickets(r[1]); }
+      else if (r[0] === 'coins' || r[0] === 'gold') coins += r[1];
       else if (PB.wallet) PB.wallet.give(r[0], r[1], why, true);
     });
+    if (coins && PB.wallet) got = PB.wallet.give('coins', coins, why, true, key) || 0;
     PB.save();
     if (PB.renderHUD) PB.renderHUD();
+    return got;
+  }
+  // The rewards a pop-up lists: the coins actually paid (none, for a reward already paid before a reset).
+  function shown(rewards, got) {
+    if (got === null || got === undefined) return rewards;
+    const rest = rewards.filter((r) => r[0] !== 'coins' && r[0] !== 'gold');
+    return got > 0 ? [['coins', got]].concat(rest) : rest;
   }
   const chip = (r) => h('span', { class: 'reward-chip' }, [h('b', { text: r[0] === 'box' ? '🎁' : ICON[r[0]] }), h('span', { text: r[0] === 'box' ? (r[1] === 'premium' ? 'Premium mystery box' : 'Mystery box') : '+' + r[1] + ' ' + NAME[r[0]] + (r[0] === 'ticket' && r[1] > 1 ? 's' : '') })]);
 
@@ -112,11 +124,11 @@
     if (l.goalDays[d] || todayXP() < l.goal) return;
     l.goalDays[d] = true;
     const rw = goalReward(l.goal);
-    pay(rw, 'daily goal');
+    const got = pay(rw, 'daily goal', 'goal:' + d);
     PB.emit({ type: 'goal', goal: l.goal });
-    PB.rewardModal({ icon: '🎯', eyebrow: 'Daily goal reached', title: l.goal + ' XP today!', text: 'Streak: <b>' + PB.streakAlive() + ' day' + (PB.streakAlive() === 1 ? '' : 's') + '</b>. Come back tomorrow to keep it going.', rewards: rw, big: true });
+    PB.rewardModal({ icon: '🎯', eyebrow: 'Daily goal reached', title: l.goal + ' XP today!', text: 'Streak: <b>' + PB.streakAlive() + ' day' + (PB.streakAlive() === 1 ? '' : 's') + '</b>. Come back tomorrow to keep it going.', rewards: shown(rw, got), big: true });
     const st = PB.streakAlive();
-    STREAK.forEach((m) => { if (st >= m[0] && !l.streakPaid[m[0]]) { l.streakPaid[m[0]] = true; pay(m[1], m[0] + '-day streak'); PB.rewardModal({ icon: '🔥', eyebrow: 'Streak milestone', title: m[0] + '-day streak!', text: 'Showing up every day is the habit that makes the biggest difference.', rewards: m[1], big: true }); } });
+    STREAK.forEach((m) => { if (st >= m[0] && !l.streakPaid[m[0]]) { l.streakPaid[m[0]] = true; const paid = pay(m[1], m[0] + '-day streak', 'streak:' + m[0]); PB.rewardModal({ icon: '🔥', eyebrow: 'Streak milestone', title: m[0] + '-day streak!', text: 'Showing up every day is the habit that makes the biggest difference.', rewards: shown(m[1], paid), big: true }); } });
   }
 
   /* ---------- Chapter stars, passes and mastery ---------- */
@@ -126,15 +138,15 @@
     const l = L(), st = PB.chapterStats(ch), had = l.stars[ch.id] || 0;
     if (st.stars > had) {
       l.stars[ch.id] = st.stars;
-      for (let k = had + 1; k <= st.stars; k++) { const rw = STAR_RW[k] || STAR_RW[3]; pay(rw, 'chapter star'); PB.rewardModal({ icon: '⭐'.repeat(Math.min(3, k)), eyebrow: PB.subject(ch.subject).name + ' · ' + ch.title, title: k === 3 ? 'Three stars: chapter mastered!' : 'Star ' + k + ' of 3', text: ['', 'Every concept check solved.', 'Every core problem solved.', 'Every olympiad problem solved. Outstanding.'][k] || '', rewards: rw, big: k === 3 }); }
+      for (let k = had + 1; k <= st.stars; k++) { const rw = STAR_RW[k] || STAR_RW[3]; const got = pay(rw, 'chapter star', 'star:' + ch.id + ':' + k); PB.rewardModal({ icon: '⭐'.repeat(Math.min(3, k)), eyebrow: PB.subject(ch.subject).name + ' · ' + ch.title, title: k === 3 ? 'Three stars: chapter mastered!' : 'Star ' + k + ' of 3', text: ['', 'Every concept check solved.', 'Every core problem solved.', 'Every olympiad problem solved. Outstanding.'][k] || '', rewards: shown(rw, got), big: k === 3 }); }
     }
-    if (!l.passed[ch.id] && PB.isPassed && PB.isPassed(ch)) { l.passed[ch.id] = true; pay([['coins', 120]], 'chapter passed'); if (PB.toast) PB.toast('<span class="tx">Passed</span> ' + ch.title + ': +1 key, +80 gold', 'badge-t'); }
+    if (!l.passed[ch.id] && PB.isPassed && PB.isPassed(ch)) { l.passed[ch.id] = true; const got = pay([['coins', 120]], 'chapter passed', 'pass:' + ch.id); if (PB.toast) PB.toast('<span class="tx">Passed</span> ' + ch.title + (got ? ': ' + ICON.coins + ' +' + got + ' coins' : ''), 'badge-t'); }
     PB.save();
   }
   function checkMastery(chId) {
     if (!PB.mastery) return;
     const m = PB.mastery(chId), l = L(), best = l.mastery[chId] || 0;
-    [[0.5, 1, [['gems', 5]]], [0.8, 2, [['gems', 15], ['coins', 40]]]].forEach((t) => { if (m >= t[0] && best < t[1]) { l.mastery[chId] = t[1]; pay(t[2], 'mastery'); if (PB.toast) PB.toast('<span class="tx">Mastery</span> ' + PB.chapter(chId).title + ' reached ' + Math.round(t[0] * 100) + '%: ' + t[2].map((r) => ICON[r[0]] + r[1]).join(' '), 'badge-t'); } });
+    [[0.5, 1, [['gems', 5]]], [0.8, 2, [['gems', 15], ['coins', 40]]]].forEach((t) => { if (m >= t[0] && best < t[1]) { l.mastery[chId] = t[1]; const got = pay(t[2], 'mastery', 'mastery:' + chId + ':' + t[1]); if (PB.toast) PB.toast('<span class="tx">Mastery</span> ' + PB.chapter(chId).title + ' reached ' + Math.round(t[0] * 100) + '%: ' + shown(t[2], got).map((r) => ICON[r[0]] + r[1]).join(' '), 'badge-t'); } });
   }
 
   /* ---------- Event wiring ---------- */
@@ -149,7 +161,7 @@
     }
     if (ev.type === 'answer' && ev.p) setTimeout(() => checkMastery(ev.p.chapter), 0);
     if (ev.type === 'drill' && ev.chapter) setTimeout(() => checkMastery(ev.chapter), 0);
-    if (ev.type === 'levelup') PB.rewardModal({ icon: '⬆️', eyebrow: 'Level up', title: 'Level ' + ev.level + ': ' + ev.title, text: 'A new title and a level-up reward.', rewards: [['gems', 15], ['box', 'common']], big: true }) || pay([['gems', 15], ['box', 'common']], 'level up');
+    if (ev.type === 'levelup') PB.rewardModal({ icon: '⬆️', eyebrow: 'Level up', title: 'Level ' + ev.level + ': ' + ev.title, text: 'A new title and a level-up reward.', rewards: [['gems', 15], ['box', 'common']], big: true }) || pay([['gems', 15], ['box', 'common']], 'level up', 'level:' + ev.level);
   });
   // Seed the star record for existing saves so old stars do not all pay out at once.
   (function seed() { const l = L(); if (!l.seeded) { PB.chapters.forEach((c) => { const st = PB.chapterStats(c); if (st.stars) l.stars[c.id] = st.stars; if (PB.isPassed && PB.isPassed(c)) l.passed[c.id] = true; }); l.seeded = true; PB.save(); } })();
@@ -178,7 +190,7 @@
     const due = PB.reviewsDue ? PB.reviewsDue().length : 0;
     plan.push(due ? ['🔁', due + ' review' + (due > 1 ? 's' : '') + ' due in adaptive practice', 'locks in memory', '#adapt'] : ['🎯', 'Adaptive practice: questions at your level', '+XP & mastery', '#adapt']);
     const dp = PB.dailyProblem && PB.dailyProblem();
-    if (dp && !S().solved[dp.id]) plan.push(['⚡', 'Today’s ×2 challenge: ' + (dp.title || 'problem'), '+' + dp.points * 2 + ' XP, +1 key', '#ch-' + dp.chapter + '--problems']);
+    if (dp && !S().solved[dp.id]) plan.push(['⚡', 'Today’s ×2 challenge: ' + (dp.title || 'problem'), '+' + dp.points * 2 + ' XP', '#ch-' + dp.chapter + '--problems']);
     const pl = h('div', { class: 'plan' }, [h('div', { class: 'eyebrow', text: 'Today’s plan' })]);
     plan.slice(0, 4).forEach((p) => pl.appendChild(h('a', { class: 'plan-row', href: p[3], onclick: p[4] || null }, [h('span', { class: 'plan-ico', text: p[0] }), h('span', { class: 'plan-txt', text: p[1] }), h('span', { class: 'plan-rw', text: p[2] }), h('span', { class: 'plan-go', text: '→' })])));
     wrap.appendChild(pl);
