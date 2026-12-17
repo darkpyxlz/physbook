@@ -23,6 +23,34 @@ The sciences follow the learner's textbooks: **Campbell Biology** (12th edition)
 
 Every science chapter has at least two labs. Many second labs use a shared explorer engine (`js/sims-explore.js`), so a chapter can describe a small model (controls, curves, a picture and a readout) as a config instead of new drawing code.
 
+## 华文 HCL: Secondary 4 Higher Chinese
+
+`huawen/` (page `#huawen` in Scibook, or `huawen/index.html` on its own, which is how it runs on GitHub Pages at `/huawen/`), with `js/huawen.js` connecting it to the book.
+
+- **Word bank (词库)**: 774 entries from the class word lists, in three groups:
+  - **中四 单元词语** (units 1–5, 320 entries): the 词句百宝箱 words and good sentences (146, each with its original sentence from the text and the sentence number), plus the textbook 生字词总表 (174 more under 生活空间, 核心 and 巩固; the 7 that were already in 词句百宝箱 are tagged rather than repeated). 生字词 that appear in an original sentence use it as the example; the rest have a written example.
+  - **中三 词语表** (units 1, 2, 4 and 5, 200 entries), with collocations (搭配).
+  - **专题词语** (AI and healthy living, 254 entries, including 25 ready-made sentences for AI essays). These topic lists are separate from the units.
+
+  Every entry has the Chinese, pinyin, an English translation, its meaning in English and in Chinese (释义), and an example sentence with its translation. Filter by list, unit, part (词句百宝箱 or 生字词) and type; search covers all fields; 🔊 reads words and sentences aloud in Mandarin (browser speech).
+- **Flashcards (闪卡)**: choose units from any group (the Sec 4 units by default) and whether to include 词句百宝箱, 生字词 or both; spaced repetition (again, hard, good, easy; boxes of 1, 3, 7, 16, 35 and 90 days), in three directions: Chinese to English, English to Chinese, and fill the blank in the example sentence. Keys: Space flips, 1–4 rate.
+- **Tests (测验)**: sessions of 10, 20 or 30 mixed questions (choose the meaning, choose the word, match the Chinese 释义, fill the blank). Unmastered words come up more often, and missed words go back into flashcards.
+- **Skills**: 阅读理解 comprehension (how to answer, question types with answer formats, 修辞手法, 写作手法), 口试 oral (reading aloud, the five-step answer structure, useful phrases, likely topics by unit) and 写作 writing (narrative, argumentative and practical writing, methods of argument, openings and endings), each with practice questions.
+- **OneNote notes**: every skills tab has a *My OneNote notes* area (paste a page from your class notebook), and the Import tab turns a pasted word list into new units. `tools/huawen/import_notes.py` imports OneNote exports (.docx, .pdf, .html or .txt) or the app's JSON download into the site itself.
+- **Anki**: `huawen/anki/HCL-Sec4.apkg` has one subdeck per group and unit (two cards per note, Chinese → English and English → Chinese) plus a skills subdeck; `HCL-Sec4.csv` is the same list for Quizlet or Excel.
+- **Scibook XP**: each new correct answer or successful flashcard review (once a card a day) pays 2 XP, sharing the games' daily cap of 100 XP, and counts for the streak. The module follows Scibook's light or dark theme. It is on the Library's *Languages* shelf, in the sidebar, the header and search.
+
+Pinyin, English and collocations come from the lists. Meanings, the 生字词 English, and the examples written for words with no original sentence were added, so check anything that looks off against your textbook. To add your own lists or notes:
+
+```
+python3 tools/huawen/import_notes.py --unit s4u1 --rename "中四 单元一 <your title>"
+python3 tools/huawen/import_notes.py --unit "我的词语" vocab-from-onenote.docx
+python3 tools/huawen/import_notes.py --skill oral oral-notes.pdf
+python3 tools/huawen/build.py
+```
+
+`build.py` (needs `pip install genanki pypinyin`) fills in missing pinyin, then regenerates `huawen/data/data.js`, the Anki deck and the CSV from `huawen/data/hcl4.json`, `skills.json` and `notes.json`.
+
 ## Learning in the text
 
 The Learn tab is built to keep the learning curve gentle (`js/learn.js`, `js/bigideas.js`, `js/figures.js`):
