@@ -39,6 +39,7 @@
 <body>
 <div class="shell">
   <header class="hud" id="hud">
+   <div class="hud-top">
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open chapter list" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
     </button>
@@ -48,8 +49,10 @@
       </span>
       <span class="brand-name">Scibook</span>
     </a>
-    <nav class="subj-tabs" id="subjectTabs" aria-label="Sciences"></nav>
+    <nav class="subj-tabs" id="subjectTabs" aria-label="Sections"></nav>
     <div class="hud-stats" id="hudStats"></div>
+   </div>
+    <nav class="subj-bar" id="subjectBar" aria-label="Subjects"></nav>
   </header>
   <nav class="sidebar" id="sidebar" aria-label="Chapters"></nav>
   <div class="scrim" id="scrim" hidden></div>

@@ -94,15 +94,58 @@
 
   /* ---------- HUD & sidebar ---------- */
   function curSubject() { return PB.subject(S().subject) ? S().subject : 'physics'; }
+  // Header row 1: the places that are not a subject. Row 2 (renderSubjectBar): every subject, always visible.
+  const SECTIONS = [['home', '🌳', 'Skill tree', 'Every chapter as a map of what unlocks what'], ['library', '📚', 'Library', 'All books on their shelves'], ['gym', '🏋', 'Practice', 'Practice gym: mixed problems from what you have read'], ['code', '💻', 'Code lab', 'Write and run code'], ['gear', '🔬', 'Gear', 'Lab equipment you can win and equip'], ['cards', '🃏', 'Collections', 'Cards you have collected']];
   function renderSubjectTabs() {
     const nav = $('#subjectTabs');
-    if (!nav) return;
-    nav.innerHTML = '';
-    const cur = S().lastChapter && PB.chapter(S().lastChapter), bk = cur && PB.bookOf ? PB.bookOf(cur) : null;
-    [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['huawen', '华', '华文'], ['code', '💻', 'Code lab'], ['gear', '🔬', 'Gear'], ['cards', '🃏', 'Collections']].forEach(function (t) {
-      nav.appendChild(h('a', { class: 'subj-tab' + (currentActive === t[0] ? ' active' : ''), href: '#' + t[0] }, [h('span', { class: 'subj-mark', text: t[1] }), h('span', { class: 'subj-name', text: t[2] })]));
+    if (nav) {
+      nav.innerHTML = '';
+      SECTIONS.forEach(function (t) {
+        nav.appendChild(h('a', { class: 'subj-tab' + (currentActive === t[0] ? ' active' : ''), href: '#' + t[0], title: t[2] + ': ' + t[3], 'aria-label': t[2], 'aria-current': currentActive === t[0] ? 'page' : null }, [h('span', { class: 'subj-mark', text: t[1] }), h('span', { class: 'subj-name', text: t[2] })]));
+      });
+    }
+    renderSubjectBar();
+  }
+  // Which subject the current page belongs to: a subject page, one of its books, chapters or games, or 华文.
+  function activeSubject() {
+    const a = currentActive || '';
+    if (/^huawen/.test(a)) return 'huawen';
+    if (PB.subject(a)) return a;
+    if (/^game-/.test(a) && PB.subject(a.slice(5))) return a.slice(5);
+    const bk = /^book-/.test(a) && PB.book ? PB.book(a.slice(5)) : (PB.chapter(a) && PB.bookOf ? PB.bookOf(PB.chapter(a)) : null);
+    return bk ? bk.subject : null;
+  }
+  // Each subject chip returns you to the last book you opened in that subject.
+  function rememberBook() {
+    const a = currentActive || '';
+    const bk = /^book-/.test(a) && PB.book ? PB.book(a.slice(5)) : (PB.chapter(a) && PB.bookOf ? PB.bookOf(PB.chapter(a)) : null);
+    if (!bk) return;
+    const m = S().lastBook || (S().lastBook = {});
+    if (m[bk.subject] !== bk.id) { m[bk.subject] = bk.id; PB.save(); }
+  }
+  let pctCache = null;
+  function renderSubjectBar() {
+    const bar = $('#subjectBar');
+    if (!bar) return;
+    rememberBook();
+    if (!pctCache) { pctCache = {}; PB.SUBJECTS.forEach(function (sub) { pctCache[sub.id] = Math.round(subjectStats(sub.id).progress * 100); }); }
+    const act = activeSubject(), last = S().lastBook || {};
+    bar.innerHTML = '';
+    bar.appendChild(h('span', { class: 'subj-bar-lbl', text: 'Subjects' }));
+    const SHORT = { chemistry: 'Chem', biology: 'Bio', astronomy: 'Astro', computing: 'Code' };  // phone labels
+    const chip = function (id, href, mark, name, title, pct) {
+      return h('a', { class: 'subj-chip subj-' + id + (act === id ? ' active' : ''), href: href, title: title, 'aria-label': name, 'aria-current': act === id ? 'page' : null }, [
+        h('span', { class: 'subj-mark', text: mark }), h('span', { class: 'subj-name', text: name }), h('span', { class: 'subj-short', text: SHORT[id] || name, 'aria-hidden': 'true' }),
+        pct == null ? null : h('span', { class: 'subj-chip-pct', text: pct + '%' })]);
+    };
+    PB.SUBJECTS.forEach(function (sub) {
+      const bk = last[sub.id] && PB.book ? PB.book(last[sub.id]) : null;
+      bar.appendChild(chip(sub.id, bk ? '#book-' + bk.id : '#' + sub.id, sub.mark, sub.name, sub.name + (bk ? ': back to ' + bk.title : '') + ' · ' + pctCache[sub.id] + '% done', pctCache[sub.id]));
     });
-    if (bk) nav.appendChild(h('a', { class: 'subj-tab subj-' + bk.subject + (currentActive === 'book-' + bk.id || (cur && currentActive === cur.id) ? ' active' : ''), href: '#book-' + bk.id }, [h('span', { class: 'subj-mark', text: bk.icon }), h('span', { class: 'subj-name', text: bk.title })]));
+    bar.appendChild(chip('huawen', '#huawen', '华', '华文', '华文 HCL: Higher Chinese words, flashcards, tests, comprehension, oral and writing', null));
+    // Pick up where you left off, unless you are already there.
+    const cur = S().lastChapter && PB.chapter(S().lastChapter);
+    if (cur && currentActive !== cur.id) bar.appendChild(h('a', { class: 'subj-continue', href: '#ch-' + cur.id, title: 'Continue reading ' + cur.title }, ['↩ Continue ', h('b', { text: cur.title })]));
   }
   function renderHUD() {
     renderSubjectTabs();
@@ -165,6 +208,14 @@
     $('#scrim').hidden = !open;
     $('#menuBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
   }
+  // The header's height changes when the subject row wraps (phones, narrow windows); sticky bars and full-height views read --hud-h.
+  (function () {
+    const hud = $('#hud');
+    if (!hud) return;
+    const sync = function () { document.documentElement.style.setProperty('--hud-h', hud.offsetHeight + 'px'); };
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(hud); else window.addEventListener('resize', sync);
+    sync();
+  })();
   $('#menuBtn').addEventListener('click', function () { setDrawer(!$('#sidebar').classList.contains('open')); });
   $('#scrim').addEventListener('click', function () { setDrawer(false); });
 
@@ -442,6 +493,7 @@
   function setView(nodes, active) {
     destroyLabs();
     currentActive = active;
+    pctCache = null;
     main.innerHTML = '';
     nodes.forEach(function (n) { if (n) main.appendChild(n); });
     renderSidebar(active);

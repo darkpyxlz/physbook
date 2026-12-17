@@ -28,7 +28,8 @@
   --f-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --hud-h: 60px;
+  --hud-h: 106px;  /* both header rows; js/app.js keeps it equal to the real height */
+  --hud-top-h: 60px;
   --s-physics: #2350c8; --s-chemistry: #0d7f6e; --s-biology: #3f8a1f; --s-astronomy: #6a3fc0; --s-maths: #b8336a; --s-computing: #8c6a00;
   --code-bg: #fbfcfe; --tk-k: #8b2fc9; --tk-s: #1f7a3a; --tk-n: #b45309; --tk-c: #7a849c; --tk-f: #1f5fbf; --tk-b: #0e7490; --tk-t: #b42318; --tk-a: #8a5a00; --tk-p: #b45309;
   --rail-w: 290px;
@@ -81,19 +82,21 @@ mjx-container.mjx-wide { display: block; overflow-x: auto; overflow-y: hidden; m
 .shell {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
-  grid-template-rows: var(--hud-h) 1fr;
+  grid-template-rows: auto 1fr;
   grid-template-areas: "hud hud" "rail main";
   min-height: 100vh;
 }
 .hud {
   grid-area: hud;
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
-  display: flex; align-items: center; gap: 16px;
-  padding-block: 0;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+}
+/* Row 1: menu, brand, sections, your stats. Row 2 (.subj-bar): every subject. */
+.hud-top {
+  display: flex; align-items: center; gap: 16px; height: var(--hud-top-h);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand-mark { color: var(--accent); display: grid; }
@@ -651,7 +654,7 @@ math-field.maker-field::part(menu-toggle) { display: none; }
 }
 @media (max-width: 520px) {
   .brand-name { display: none; }
-  .hud { gap: 10px; }
+  .hud-top { gap: 10px; }
   .hud-stats { gap: 10px; }
   .daily { grid-template-columns: 1fr; }
   .home-hero { padding: 22px 18px; }
@@ -748,7 +751,7 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line)
 .game-frame { flex: 1; width: 100%; border: 0; background: #fff; }
 .formula-subject { font-size: 24px; font-weight: 750; margin: 30px 0 12px; scroll-margin-top: 80px; }
 @media (max-width: 1100px) { .hud-title, .xpbar { display: none; } }
-@media (max-width: 860px) { .subj-tabs { margin-left: 4px; } .subj-name { display: none; } .subj-tab { padding: 5px 6px; } .game-bar-note { display: none; } }
+@media (max-width: 860px) { .subj-tabs { margin-left: 4px; } .subj-tab .subj-name { display: none; } .subj-tab { padding: 5px 6px; } .game-bar-note { display: none; } }
 @media (max-width: 560px) { .subj-head { grid-template-columns: auto minmax(0, 1fr); } .subj-head .ring { display: none; } }
 
 /* ---------- Skill tree and locks ---------- */
@@ -1760,5 +1763,56 @@ a.cc-tab { text-decoration: none; color: inherit; }
 
 /* 华文 HCL module (huawen/) */
 .subj-huawen { --subj: #b8332a; }
+
+/* ---------- Subject bar (header row 2) ---------- */
+.subj-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px max(16px, env(safe-area-inset-right, 0px)) 7px max(16px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--line); background: var(--surface-2);
+}
+.subj-bar-lbl { font: 700 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+.subj-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: 99px;
+  text-decoration: none; color: var(--ink-2); font: 600 13.5px var(--f-ui); white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--line); transition: border-color .15s, background .15s, color .15s;
+}
+.subj-chip:hover { color: var(--ink); border-color: color-mix(in srgb, var(--subj) 55%, var(--line)); }
+.subj-chip:focus-visible { outline: 2px solid var(--subj); outline-offset: 2px; }
+.subj-chip .subj-mark { width: 24px; height: 24px; border-radius: 99px; font-size: 11px; }
+.subj-chip.subj-huawen .subj-mark { font-family: var(--f-ui); font-size: 13px; }
+.subj-chip-pct { font: 600 11px var(--f-mono); color: var(--ink-3); }
+.subj-short { display: none; }
+/* Dark theme: subject colours are light, so the selected chip takes dark text. */
+:root[data-theme="dark"] .subj-chip.active:not(.subj-huawen) { color: #0b1020; }
+:root[data-theme="dark"] .subj-chip.active:not(.subj-huawen) .subj-chip-pct { color: rgba(11,16,32,.7); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .subj-chip.active:not(.subj-huawen) { color: #0b1020; } :root:not([data-theme="light"]) .subj-chip.active:not(.subj-huawen) .subj-chip-pct { color: rgba(11,16,32,.7); } }
+.subj-chip.active { color: #fff; background: var(--subj); border-color: var(--subj); }
+.subj-chip.active .subj-mark { background: rgba(255,255,255,.22); }
+.subj-chip.active .subj-chip-pct { color: rgba(255,255,255,.85); }
+.subj-continue { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; max-width: 34ch; padding: 4px 10px; border-radius: 8px; text-decoration: none; color: var(--ink-2); font: 600 13px var(--f-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subj-continue:hover { background: var(--surface); color: var(--ink); }
+.subj-continue b { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1180px) { .subj-chip-pct { display: none; } }
+@media (max-width: 980px) { .subj-continue { display: none; } }
+/* Row 1 must never hide a section: names give way to icons (with tooltips) before anything is cut off. */
+.subj-tabs { flex: none; }
+.hud-stats { min-width: 0; }
+@media (max-width: 1640px) { .xpbar { display: none; } }
+@media (max-width: 1440px) { .hud-xp { display: none; } }
+@media (max-width: 1240px) { .subj-tab .subj-name { display: none; } .subj-tab { padding: 5px 7px; } .subj-tabs { margin-left: 6px; } }
+@media (max-width: 900px) { .brand-name { display: none; } }
+@media (max-width: 980px) { .subj-bar-lbl { display: none; } .subj-chip { padding-right: 9px; gap: 6px; font-size: 13px; } }
+@media (max-width: 760px) { .hud-gold { display: none; } .rail-wallet { display: block; } }
+@media (max-width: 640px) {
+  /* Phones: the sections live in the ☰ menu, and the seven subjects sit in two rows of equal tiles. */
+  .subj-tabs { display: none; }
+  .hud-stats { margin-left: auto; }
+  .subj-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 6px 10px; }
+  .subj-bar-lbl { display: none; }
+  .subj-chip { gap: 4px; padding: 3px 4px 3px 3px; font-size: 12px; min-width: 0; }
+  .subj-chip .subj-name { display: none; }
+  .subj-chip .subj-short { display: inline; overflow: hidden; text-overflow: ellipsis; }
+  .subj-chip .subj-mark { width: 22px; height: 22px; flex: none; }
+}
 .lib-book.subj-huawen .lib-spine { background: #b8332a; }
 .lib-book.subj-huawen .bk-ico { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif; font-weight: 700; }
