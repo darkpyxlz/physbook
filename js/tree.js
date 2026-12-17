@@ -327,6 +327,7 @@
       });
       wrap.appendChild(g);
     });
+    if (PB.libraryExtras) PB.libraryExtras(wrap);
     PB.setView([wrap], 'library');
   }
   function viewBook(id) {

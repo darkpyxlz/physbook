@@ -99,7 +99,7 @@
     if (!nav) return;
     nav.innerHTML = '';
     const cur = S().lastChapter && PB.chapter(S().lastChapter), bk = cur && PB.bookOf ? PB.bookOf(cur) : null;
-    [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['code', '💻', 'Code lab'], ['gear', '🔬', 'Gear'], ['cards', '🃏', 'Collections']].forEach(function (t) {
+    [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['huawen', '华', '华文'], ['code', '💻', 'Code lab'], ['gear', '🔬', 'Gear'], ['cards', '🃏', 'Collections']].forEach(function (t) {
       nav.appendChild(h('a', { class: 'subj-tab' + (currentActive === t[0] ? ' active' : ''), href: '#' + t[0] }, [h('span', { class: 'subj-mark', text: t[1] }), h('span', { class: 'subj-name', text: t[2] })]));
     });
     if (bk) nav.appendChild(h('a', { class: 'subj-tab subj-' + bk.subject + (currentActive === 'book-' + bk.id || (cur && currentActive === cur.id) ? ' active' : ''), href: '#book-' + bk.id }, [h('span', { class: 'subj-mark', text: bk.icon }), h('span', { class: 'subj-name', text: bk.title })]));
@@ -136,7 +136,7 @@
     if (PB.wallet) nav.appendChild(h('a', { class: 'rail-wallet', href: '#gear', html: '◉ ' + PB.wallet.coins() + ' &nbsp; 💎 ' + PB.wallet.gems() + (PB.gear ? ' &nbsp; 🎟 ' + PB.gear.tickets() : '') + ' <small>equipment</small>' }));
     if (PB.openSearch) nav.appendChild(h('button', { class: 'rail-link rail-search', type: 'button', onclick: function () { setDrawer(false); PB.openSearch(); } }, [h('span', { class: 'rail-num', text: '🔍' }), h('span', { class: 'rail-name', text: 'Search' })]));
     nav.appendChild(h('div', { class: 'rail-group', text: 'Learn' }));
-    [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['textbooks', '📘', 'Textbooks'], ['adapt', '🎯', 'Adaptive practice'], ['gym', '🏋', 'Practice gym'], ['arena', '⚔', 'Problem arena'], ['journal', '📓', 'Mistake journal']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
+    [['home', '🌳', 'Skill tree'], ['library', '📚', 'Library'], ['textbooks', '📘', 'Textbooks'], ['adapt', '🎯', 'Adaptive practice'], ['gym', '🏋', 'Practice gym'], ['arena', '⚔', 'Problem arena'], ['journal', '📓', 'Mistake journal'], ['huawen', '华', '华文 HCL (Chinese)']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     nav.appendChild(h('div', { class: 'rail-group', text: 'Collect' }));
     [['gear', '🔬', 'Lab equipment'], ['cards', '🃏', 'Collections'], ['wild', '🌍', 'In the wild'], ['goal', '🔥', 'Daily goal & streak'], ['profile', '🏅', 'Level & badges']].forEach(function (x) { nav.appendChild(link(x[0], x[1], x[2])); });
     nav.appendChild(h('div', { class: 'rail-group', text: 'Tools' }));

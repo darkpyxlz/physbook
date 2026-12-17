@@ -6,7 +6,7 @@
   const h = PB.h;
   let index = null, ov = null;
   const norm = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\$[^$]*\$/g, ' ').replace(/&[a-z]+;/g, ' ').toLowerCase();
-  const PAGES = [['home', '🌳 Skill tree'], ['library', '📚 Library'], ['textbooks', '📘 Textbooks (reading companion)'], ['adapt', '🎯 Adaptive practice'], ['gym', '🏋 Practice gym'], ['arena', '⚔ Problem arena'], ['journal', '📓 Mistake journal'], ['gear', '🔬 Lab equipment (pulls, banners, bench)'], ['cards', '🃏 Collections'], ['wild', '🌍 In the wild'], ['goal', '🔥 Daily goal and streak'], ['profile', '🏅 Level and badges'], ['code', '💻 Code lab'], ['solver', '∑ Equation board'], ['formulas', 'ƒ Formula sheet'], ['glossary', 'Aa Glossary']];
+  const PAGES = [['home', '🌳 Skill tree'], ['library', '📚 Library'], ['textbooks', '📘 Textbooks (reading companion)'], ['adapt', '🎯 Adaptive practice'], ['gym', '🏋 Practice gym'], ['arena', '⚔ Problem arena'], ['journal', '📓 Mistake journal'], ['gear', '🔬 Lab equipment (pulls, banners, bench)'], ['cards', '🃏 Collections'], ['wild', '🌍 In the wild'], ['goal', '🔥 Daily goal and streak'], ['profile', '🏅 Level and badges'], ['code', '💻 Code lab'], ['solver', '∑ Equation board'], ['formulas', 'ƒ Formula sheet'], ['glossary', 'Aa Glossary'], ['huawen', '华 华文 HCL: Higher Chinese words, flashcards and tests'], ['huawen-oral', '🎤 口试 Chinese oral guide'], ['huawen-writing', '✍ 写作 Chinese writing guide'], ['huawen-comprehension', '📖 阅读理解 Chinese comprehension guide']];
 
   function build() {
     const L = [];

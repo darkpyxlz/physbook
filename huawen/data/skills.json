@@ -1,0 +1,604 @@
+{
+ "skills": [
+  {
+   "id": "comprehension",
+   "title": "阅读理解",
+   "titleEn": "Comprehension",
+   "icon": "📖",
+   "intro": "Read the question first, find the paragraph it points to, answer in full sentences using the wording of the question, and give as many points as the marks.",
+   "sections": [
+    {
+     "title": "答题步骤 How to answer",
+     "points": [
+      "先读题目，再读文章：圈出关键词（谁、什么、为什么、怎样）。 Read the questions first and circle the key words.",
+      "定位段落：题目通常按文章顺序出现。 Questions usually follow the order of the passage.",
+      "按分数给要点：2分一般要两个要点。 Give one point per mark.",
+      "用完整的句子作答，借用题目的字眼开头。 Answer in full sentences that echo the question.",
+      "用自己的话：题目要求“用自己的话”时，不能照抄原文。 When asked for your own words, do not copy."
+     ]
+    },
+    {
+     "title": "常见题型 Question types",
+     "table": [
+      [
+       "词语解释",
+       "Meaning of a word in context",
+       "结合上下文解释，词性要一致：“XX”在文中的意思是……"
+      ],
+      [
+       "内容理解",
+       "What / why / how from the text",
+       "根据第X段，……因为……，所以……"
+      ],
+      [
+       "修辞手法",
+       "Identify a rhetorical device and its effect",
+       "运用了……的修辞手法，把……比作……，生动形象地写出了……，表达了……"
+      ],
+      [
+       "写作手法",
+       "Identify a writing technique and its purpose",
+       "作者运用了……的写作手法，通过……突出了……"
+      ],
+      [
+       "作者用意",
+       "Why the author wrote / included something",
+       "作者这样写的用意是……，以此说明/突出/引出……"
+      ],
+      [
+       "人物性格",
+       "Character traits with evidence",
+       "他是一个……的人。从“……”可以看出……"
+      ],
+      [
+       "概括/摘要",
+       "Summarise main points",
+       "抓住每段中心句，删去例子和描写，用简洁的话连成一段。"
+      ],
+      [
+       "个人看法",
+       "Your opinion with reasons",
+       "我认为……。首先……。其次……。例如……。因此……"
+      ]
+     ],
+     "head": [
+      "题型",
+      "What it asks",
+      "答题格式"
+     ]
+    },
+    {
+     "title": "修辞手法 Rhetorical devices",
+     "table": [
+      [
+       "比喻",
+       "metaphor / simile",
+       "把甲比作乙，生动形象。例：母爱像一盏明灯。"
+      ],
+      [
+       "拟人",
+       "personification",
+       "把物当作人来写，亲切生动。例：小草探出了头。"
+      ],
+      [
+       "夸张",
+       "exaggeration",
+       "故意夸大或缩小，突出特点。例：飞流直下三千尺。"
+      ],
+      [
+       "排比",
+       "parallelism",
+       "三个或以上结构相似的句子，增强气势。"
+      ],
+      [
+       "对偶",
+       "antithesis (paired lines)",
+       "字数相等、结构相同的两句，整齐有节奏。"
+      ],
+      [
+       "反问",
+       "rhetorical question",
+       "无疑而问，答案在问句中，加强语气。例：难道我们不应该珍惜吗？"
+      ],
+      [
+       "设问",
+       "question then answer",
+       "自问自答，引起读者注意和思考。"
+      ],
+      [
+       "反复",
+       "repetition",
+       "重复词句，强调感情。"
+      ],
+      [
+       "引用",
+       "quotation",
+       "引用名言、诗句、俗语，增强说服力。"
+      ],
+      [
+       "对比",
+       "contrast",
+       "把两种事物或一事物的两面对照，突出特点。"
+      ]
+     ],
+     "head": [
+      "修辞",
+      "English",
+      "作用 / 例子"
+     ]
+    },
+    {
+     "title": "写作手法 Writing techniques",
+     "table": [
+      [
+       "首尾呼应",
+       "beginning and end echo",
+       "结构严谨，突出中心。"
+      ],
+      [
+       "欲扬先抑",
+       "criticise first, then praise",
+       "先贬后褒，形成反差，突出人物的优点。"
+      ],
+      [
+       "借物抒情 / 托物言志",
+       "express feeling through an object",
+       "借具体事物表达情感或志向。"
+      ],
+      [
+       "以小见大",
+       "small details show a big theme",
+       "通过小事反映深刻的道理。"
+      ],
+      [
+       "侧面烘托",
+       "indirect description",
+       "通过别人的反应或环境衬托主要人物。"
+      ],
+      [
+       "伏笔与照应",
+       "foreshadowing and echo",
+       "前文埋下伏笔，后文照应，情节合理。"
+      ],
+      [
+       "倒叙 / 插叙",
+       "flashback / inserted narration",
+       "倒叙制造悬念；插叙补充背景。"
+      ],
+      [
+       "借景抒情 / 情景交融",
+       "scenery carries feeling",
+       "通过景物描写表达人物心情。"
+      ]
+     ],
+     "head": [
+      "手法",
+      "English",
+      "作用"
+     ]
+    }
+   ],
+   "practice": [
+    {
+     "q": "“母亲的爱像一盏明灯。”这句话运用了什么修辞手法？",
+     "options": [
+      "比喻",
+      "拟人",
+      "夸张",
+      "排比"
+     ],
+     "answer": 0,
+     "why": "用“像”把母爱比作明灯，是比喻。"
+    },
+    {
+     "q": "“难道我们不应该保护地球吗？”运用了什么修辞手法？",
+     "options": [
+      "设问",
+      "反问",
+      "反复",
+      "引用"
+     ],
+     "answer": 1,
+     "why": "无疑而问，答案就在问句中（应该保护），是反问。"
+    },
+    {
+     "q": "“小草从地里探出头来，好奇地看着这个世界。”运用了什么修辞手法？",
+     "options": [
+      "比喻",
+      "对偶",
+      "拟人",
+      "夸张"
+     ],
+     "answer": 2,
+     "why": "小草会“探头”“好奇”，把物当作人来写，是拟人。"
+    },
+    {
+     "q": "文章开头写“我讨厌外婆的唠叨”，结尾写“我多么想再听一次外婆的唠叨”。这是什么写作手法？",
+     "options": [
+      "以小见大",
+      "首尾呼应",
+      "倒叙",
+      "侧面烘托"
+     ],
+     "answer": 1,
+     "why": "开头和结尾都写外婆的唠叨，前后呼应，突出对外婆的思念。"
+    },
+    {
+     "q": "作者先写邻居老伯脾气古怪、不爱说话，后写他默默帮大家修好了电梯。这是什么写作手法？",
+     "options": [
+      "欲扬先抑",
+      "借物抒情",
+      "插叙",
+      "对偶"
+     ],
+     "answer": 0,
+     "why": "先贬后褒，形成反差，突出老伯的热心。"
+    },
+    {
+     "q": "作者通过描写一盏旧台灯，表达对已故父亲的思念。这是什么写作手法？",
+     "options": [
+      "借物抒情",
+      "倒叙",
+      "设问",
+      "排比"
+     ],
+     "answer": 0,
+     "why": "借具体的物（台灯）抒发情感，是借物抒情。"
+    },
+    {
+     "q": "回答“词语解释”题时，最重要的是什么？",
+     "options": [
+      "抄字典的解释",
+      "结合上下文，词性一致",
+      "写得越长越好",
+      "用英文解释"
+     ],
+     "answer": 1,
+     "why": "要结合文章语境解释，并保持词性一致。"
+    },
+    {
+     "q": "一道题有4分，问“为什么作者感到后悔”，你应该怎样作答？",
+     "options": [
+      "写一个原因",
+      "写两到四个要点，用完整句子",
+      "只写关键词",
+      "照抄整段"
+     ],
+     "answer": 1,
+     "why": "按分数给要点，用完整句子作答。"
+    }
+   ]
+  },
+  {
+   "id": "oral",
+   "title": "口试",
+   "titleEn": "Oral",
+   "icon": "🎤",
+   "intro": "Two parts: reading a passage aloud, then a conversation (often based on a video or picture). Speak clearly, take a stand, give reasons and examples, and link to yourself and to Singapore.",
+   "sections": [
+    {
+     "title": "朗读 Reading aloud",
+     "points": [
+      "先默读一遍，标出生字、停顿和要强调的词。 Read silently first and mark pauses and stressed words.",
+      "注意多音字和轻声：例如“地方”“东西”“了解 liǎo”。 Watch polyphones and neutral tones.",
+      "标点决定停顿：逗号短停，句号长停，问号上扬。 Punctuation sets the pauses.",
+      "语调随内容变化：高兴时轻快，悲伤时低沉。 Let tone follow the content.",
+      "读错了不要停，自然地重读那个词就好。 If you slip, calmly reread the word and go on."
+     ]
+    },
+    {
+     "title": "口语交际的答题结构 Answer structure for the conversation",
+     "table": [
+      [
+       "1 表明立场",
+       "State your view",
+       "我认为……／我同意……的看法，因为……"
+      ],
+      [
+       "2 说明理由",
+       "Give reasons",
+       "首先……其次……此外……"
+      ],
+      [
+       "3 举例子",
+       "Give an example",
+       "举个例子，……／我记得有一次……／根据报道……"
+      ],
+      [
+       "4 联系自身/社会",
+       "Link to yourself or society",
+       "作为学生，我们可以……／在新加坡，……"
+      ],
+      [
+       "5 总结",
+       "Conclude",
+       "总的来说，……／因此，我们应该……"
+      ]
+     ],
+     "head": [
+      "步骤",
+      "Step",
+      "句式"
+     ]
+    },
+    {
+     "title": "好用的口语句式 Useful phrases",
+     "points": [
+      "开场：这段视频让我想到了……／从图片中可以看到……",
+      "表达看法：在我看来……／我个人比较倾向于……",
+      "让步再反驳：虽然……，但是……／不可否认，……然而……",
+      "举例：就拿……来说吧……／我身边就有这样一个例子……",
+      "补充：除此之外……／更重要的是……",
+      "回应考官：这个问题很有意思，让我想一想。／您说得对，不过……",
+      "总结：总而言之……／所以我认为，……才是最好的做法。"
+     ]
+    },
+    {
+     "title": "常见话题 Common topics (by unit)",
+     "table": [
+      [
+       "成长与挑战",
+       "你遇到过最大的挫折是什么？你怎样面对？",
+       "挫折、迎难而上、磨炼、蜕变"
+      ],
+      [
+       "亲情与友情",
+       "你认为父母应该给孩子多少自由？",
+       "代沟、沟通、体谅、言传身教"
+      ],
+      [
+       "社会关怀",
+       "年轻人应该怎样关怀乐龄人士？",
+       "义工、设身处地、守望相助、举手之劳"
+      ],
+      [
+       "科技与生活",
+       "中学生应该限制使用社交媒体吗？",
+       "双刃剑、沉迷、虚假信息、辨别真伪"
+      ],
+      [
+       "环境与文化传承",
+       "年轻人对传统节日越来越冷淡，你怎么看？",
+       "薪火相传、源远流长、取其精华去其糟粕"
+      ]
+     ],
+     "head": [
+      "单元主题",
+      "常考问题",
+      "可用词语"
+     ]
+    }
+   ],
+   "practice": [
+    {
+     "q": "口语交际中，回答问题的第一步通常是什么？",
+     "options": [
+      "讲一个很长的故事",
+      "表明自己的立场",
+      "重复考官的问题",
+      "背诵课文"
+     ],
+     "answer": 1,
+     "why": "先清楚表明立场，再说理由和例子。"
+    },
+    {
+     "q": "哪一个句式最适合“让步再反驳”？",
+     "options": [
+      "首先……其次……",
+      "虽然……，但是……",
+      "就拿……来说吧",
+      "总而言之……"
+     ],
+     "answer": 1,
+     "why": "“虽然……但是……”先承认对方的部分观点，再提出自己的看法。"
+    },
+    {
+     "q": "朗读时遇到问号，语调通常应该怎样？",
+     "options": [
+      "下降",
+      "上扬",
+      "不变",
+      "停顿很久"
+     ],
+     "answer": 1,
+     "why": "疑问句一般句末语调上扬。"
+    },
+    {
+     "q": "谈“中学生使用社交媒体”时，哪组词语最合适？",
+     "options": [
+      "双刃剑、沉迷、辨别真伪",
+      "源远流长、薪火相传",
+      "含辛茹苦、嘘寒问暖",
+      "竭泽而渔、生态平衡"
+     ],
+     "answer": 0,
+     "why": "这一组都和科技、媒体有关。"
+    },
+    {
+     "q": "在口语中联系自身，哪一句最好？",
+     "options": [
+      "这个问题很难。",
+      "作为学生，我会每天给自己定下上网时间。",
+      "我不知道。",
+      "大家都这样做。"
+     ],
+     "answer": 1,
+     "why": "具体说明自己会怎样做，就是联系自身。"
+    }
+   ]
+  },
+  {
+   "id": "writing",
+   "title": "写作",
+   "titleEn": "Writing",
+   "icon": "✍️",
+   "intro": "Plan before you write: decide the type (narrative, argumentative, practical writing), the main idea, and three to five paragraphs. Use the unit's words and good sentences, but only where they fit naturally.",
+   "sections": [
+    {
+     "title": "记叙文 Narrative essay",
+     "points": [
+      "六要素：时间、地点、人物、起因、经过、结果。 Six elements: when, where, who, cause, events, outcome.",
+      "开头：开门见山／设置悬念／描写景物／引用名言，三五句即可。 Open quickly: directly, with suspense, a scene or a quotation.",
+      "经过要详写：加入动作、语言、心理和细节描写，用好对话。 Expand the main event with action, dialogue, thoughts and detail.",
+      "高潮之后写转变：人物从“不明白”到“明白”。 After the climax show the change in the character.",
+      "结尾点题、抒发感悟（卒章显志），可以首尾呼应。 End with the lesson learnt and echo the opening."
+     ]
+    },
+    {
+     "title": "议论文 Argumentative essay",
+     "table": [
+      [
+       "引论",
+       "Introduction",
+       "引出话题，提出中心论点：我认为……"
+      ],
+      [
+       "本论（分论点1-3）",
+       "Body: 2-3 sub-points",
+       "每段：分论点 → 解释 → 论据（事例/名言/数据） → 小结"
+      ],
+      [
+       "反方观点",
+       "Counter-argument",
+       "当然，也有人认为……然而……"
+      ],
+      [
+       "结论",
+       "Conclusion",
+       "总结论点，提出建议或呼吁：因此，我们应该……"
+      ]
+     ],
+     "head": [
+      "部分",
+      "Part",
+      "写什么"
+     ]
+    },
+    {
+     "title": "论证方法 Methods of argument",
+     "table": [
+      [
+       "举例论证",
+       "argue by example",
+       "用具体事例证明论点，真实可信。"
+      ],
+      [
+       "引用论证",
+       "argue by quotation",
+       "引用名言、诗句、俗语，增强说服力。"
+      ],
+      [
+       "对比论证",
+       "argue by contrast",
+       "正反对比，突出论点。"
+      ],
+      [
+       "比喻论证",
+       "argue by analogy",
+       "用比喻把抽象的道理讲得浅显易懂。"
+      ],
+      [
+       "因果论证",
+       "cause and effect",
+       "分析原因和结果，层层深入。"
+      ]
+     ],
+     "head": [
+      "方法",
+      "English",
+      "作用"
+     ]
+    },
+    {
+     "title": "实用文 Practical writing (email / letter)",
+     "points": [
+      "格式：收件人、主题（电邮）、称呼、问候语、正文、结尾敬语、署名、日期。 Format: recipient, subject, salutation, greeting, body, closing, sign-off, date.",
+      "第一段说明写信目的：我写这封电邮是想向您反映……／建议……",
+      "正文按题目要求逐点回应，每个要求一段，不要漏点。 Cover every task point, one paragraph each.",
+      "语气要符合对象：给校长、编辑用正式语气；给朋友可以亲切一些。 Match register to the reader.",
+      "结尾：希望您能考虑我的建议。此致 敬礼！／祝 安好！"
+     ]
+    },
+    {
+     "title": "好开头与好结尾 Openings and endings",
+     "points": [
+      "引用名言开头：“宝剑锋从磨砺出，梅花香自苦寒来。”这句话我一直铭记在心。",
+      "设问开头：什么是真正的朋友？直到那件事发生，我才找到答案。",
+      "景物开头：窗外下着蒙蒙细雨，就像我那天的心情一样。",
+      "感悟结尾：那一刻，我才明白……",
+      "呼吁结尾：让我们从现在做起，……",
+      "首尾呼应：结尾回到开头的那句话或那个景物。"
+     ]
+    }
+   ],
+   "practice": [
+    {
+     "q": "议论文中，“鲁迅弃医从文”这个故事属于哪一种论证方法？",
+     "options": [
+      "举例论证",
+      "引用论证",
+      "比喻论证",
+      "因果论证"
+     ],
+     "answer": 0,
+     "why": "用具体的人物事例证明论点，是举例论证。"
+    },
+    {
+     "q": "记叙文的“六要素”不包括哪一项？",
+     "options": [
+      "时间",
+      "地点",
+      "论点",
+      "结果"
+     ],
+     "answer": 2,
+     "why": "论点属于议论文，记叙文六要素是时间、地点、人物、起因、经过、结果。"
+    },
+    {
+     "q": "写给校长的电邮，语气应该怎样？",
+     "options": [
+      "随便、口语化",
+      "正式、有礼貌",
+      "用很多网络用语",
+      "越短越好"
+     ],
+     "answer": 1,
+     "why": "对象是校长，要用正式、礼貌的语气。"
+    },
+    {
+     "q": "哪一句最适合作为议论文的中心论点？",
+     "options": [
+      "昨天我去了图书馆。",
+      "科技是一把双刃剑，关键在于我们如何使用。",
+      "手机很贵。",
+      "我很喜欢下雨天。"
+     ],
+     "answer": 1,
+     "why": "中心论点要表明作者对问题的看法。"
+    },
+    {
+     "q": "“当然，也有人认为……然而……”这一段在议论文中起什么作用？",
+     "options": [
+      "描写景物",
+      "回应反方观点",
+      "介绍人物",
+      "交代时间"
+     ],
+     "answer": 1,
+     "why": "先承认反方观点再反驳，使论证更全面。"
+    },
+    {
+     "q": "记叙文的“经过”部分应该怎样写？",
+     "options": [
+      "一句话带过",
+      "详写，加入动作、语言、心理描写",
+      "只写结果",
+      "写成议论文"
+     ],
+     "answer": 1,
+     "why": "经过是重点，要详写。"
+    }
+   ]
+  }
+ ]
+}

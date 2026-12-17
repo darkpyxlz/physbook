@@ -23,6 +23,29 @@ The sciences follow the learner's textbooks: **Campbell Biology** (12th edition)
 
 Every science chapter has at least two labs. Many second labs use a shared explorer engine (`js/sims-explore.js`), so a chapter can describe a small model (controls, curves, a picture and a readout) as a config instead of new drawing code.
 
+## 华文 HCL: Secondary 4 Higher Chinese
+
+`huawen/` (page `#huawen` in Scibook, or `huawen/index.html` on its own, which is how it runs on GitHub Pages at `/huawen/`), with `js/huawen.js` connecting it to the book.
+
+- **Word bank (词库)**: 125 entries in five units (成长与挑战, 亲情与友情, 社会关怀, 科技与生活, 环境与文化传承): 100 词语, 成语 and 俗语 and 25 好句 (good sentences for essays). Every entry has the Chinese, pinyin, an English translation, its meaning in English and in Chinese (释义), and an example sentence with its translation. Search covers all fields; 🔊 reads words and sentences aloud in Mandarin (browser speech).
+- **Flashcards (闪卡)**: spaced repetition (again, hard, good, easy; boxes of 1, 3, 7, 16, 35 and 90 days), in three directions: Chinese to English, English to Chinese, and fill the blank in the example sentence. Keys: Space flips, 1–4 rate.
+- **Tests (测验)**: sessions of 10, 20 or 30 mixed questions (choose the meaning, choose the word, match the Chinese 释义, fill the blank). Unmastered words come up more often, and missed words go back into flashcards.
+- **Skills**: 阅读理解 comprehension (how to answer, question types with answer formats, 修辞手法, 写作手法), 口试 oral (reading aloud, the five-step answer structure, useful phrases, likely topics by unit) and 写作 writing (narrative, argumentative and practical writing, methods of argument, openings and endings), each with practice questions.
+- **OneNote notes**: every skills tab has a *My OneNote notes* area (paste a page from your class notebook), and the Import tab turns a pasted word list into new units. `tools/huawen/import_notes.py` imports OneNote exports (.docx, .pdf, .html or .txt) or the app's JSON download into the site itself.
+- **Anki**: `huawen/anki/HCL-Sec4.apkg` has one subdeck per unit (two cards per note, Chinese → English and English → Chinese) plus a skills subdeck; `HCL-Sec4.csv` is the same list for Quizlet or Excel.
+- **Scibook XP**: each new correct answer or successful flashcard review (once a card a day) pays 2 XP, sharing the games' daily cap of 100 XP, and counts for the streak. The module follows Scibook's light or dark theme. It is on the Library's *Languages* shelf, in the sidebar, the header and search.
+
+The unit names are themes, not the official textbook titles, and the word list is curated, not copied from class material. To use your own:
+
+```
+python3 tools/huawen/import_notes.py --unit u1 --rename "单元一 <your title>"
+python3 tools/huawen/import_notes.py --unit u1 vocab-from-onenote.docx
+python3 tools/huawen/import_notes.py --skill oral oral-notes.pdf
+python3 tools/huawen/build.py
+```
+
+`build.py` (needs `pip install genanki pypinyin`) fills in missing pinyin, then regenerates `huawen/data/data.js`, the Anki deck and the CSV from `huawen/data/hcl4.json`, `skills.json` and `notes.json`.
+
 ## Learning in the text
 
 The Learn tab is built to keep the learning curve gentle (`js/learn.js`, `js/bigideas.js`, `js/figures.js`):

@@ -1757,3 +1757,8 @@ a.cc-tab { text-decoration: none; color: inherit; }
 .rail-search { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 @media (max-width: 560px) { .rail-wallet { display: block; } .hud-search { display: none; } }
 @media (min-width: 561px) { .rail-search { display: none; } }
+
+/* 华文 HCL module (huawen/) */
+.subj-huawen { --subj: #b8332a; }
+.lib-book.subj-huawen .lib-spine { background: #b8332a; }
+.lib-book.subj-huawen .bk-ico { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif; font-weight: 700; }
