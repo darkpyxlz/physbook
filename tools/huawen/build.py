@@ -13,7 +13,7 @@ Missing pinyin is filled in with pypinyin and written back to hcl4.json, so you 
     pip install genanki pypinyin
     python3 tools/huawen/build.py
 """
-import csv, hashlib, html, json, os, sys
+import csv, hashlib, html, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DATA = os.path.join(ROOT, 'huawen', 'data')
@@ -41,8 +41,10 @@ def fill_pinyin(bank):
             if not e.get('pinyin'):
                 syl = pinyin(e['word'], style=Style.TONE, heteronym=False, errors=lambda s: [[c] for c in s])
                 text = ' '.join(s[0] for s in syl)
-                for p in '，。！？：；、“”':  # no spaces around Chinese punctuation
-                    text = text.replace(' ' + p, p).replace(p + ' ', p + ' ')
+                text = re.sub(r'\s*[，、；：]\s*', ', ', text)  # Western punctuation in pinyin
+                text = re.sub(r'\s*[。！？]\s*$', '', text)
+                text = re.sub(r'\s*[。！？]\s*', '. ', text)
+                text = re.sub(r'\s*[“”‘’]\s*', ' ', text).strip()
                 e['pinyin'] = text
                 n += 1
     return n
@@ -67,10 +69,12 @@ def build_anki(bank, skills):
 <div class=py>{{Pinyin}}</div><div class=en>{{English}}</div>
 <div class=box><b>释义 Meaning (中文)</b>{{MeaningZh}}</div>
 <div class=box><b>Meaning (English)</b>{{MeaningEn}}</div>
-<div class=box><b>例句 Example</b>{{Example}}<br><i>{{ExampleEn}}</i></div>"""
+{{#Collocation}}<div class=box><b>搭配 Collocations</b>{{Collocation}}</div>{{/Collocation}}
+<div class=box><b>例句 Example</b>{{Example}}<br><i>{{ExampleEn}}</i></div>
+{{#Section}}<div class=tag>{{Section}}</div>{{/Section}}"""
     model = genanki.Model(
-        1607392319, 'Scibook 华文 HCL',
-        fields=[{'name': n} for n in ['Hanzi', 'Pinyin', 'Type', 'English', 'MeaningEn', 'MeaningZh', 'Example', 'ExampleEn', 'Unit', 'Size']],
+        1607392321, 'Scibook 华文 HCL v2',
+        fields=[{'name': n} for n in ['Hanzi', 'Pinyin', 'Type', 'English', 'MeaningEn', 'MeaningZh', 'Example', 'ExampleEn', 'Unit', 'Size', 'Collocation', 'Section']],
         templates=[
             {'name': 'Chinese → English',
              'qfmt': '<span class=tag>{{Unit}} · {{Type}}</span><div class="hz {{Size}}">{{Hanzi}}</div>',
@@ -89,13 +93,13 @@ def build_anki(bank, skills):
     decks = []
     esc = html.escape
     for u in bank['units']:
-        deck = genanki.Deck(stable_id('hcl4-' + u['id']), '中四高级华文 HCL Sec 4::' + u['title'])
+        deck = genanki.Deck(stable_id('hcl4-' + u['id']), '高级华文 HCL::' + (u.get('group') + '::' if u.get('group') else '') + u['title'])
         for e in u['entries']:
             f = [esc(e.get('word', '')), esc(e.get('pinyin', '')), esc(e.get('type', '')), esc(e.get('english', '')),
-                 esc(e.get('meaningEn', '')), esc(e.get('meaningZh', '')), esc(e.get('example', '')), esc(e.get('exampleEn', '')), esc(u['title']), 'long' if len(e.get('word', '')) > 8 else '']
-            deck.add_note(genanki.Note(model=model, fields=f, guid=genanki.guid_for('hcl4', e['word']), tags=['HCL', u['id'], e.get('type', '')]))
+                 esc(e.get('meaningEn', '')), esc(e.get('meaningZh', '')), esc(e.get('example', '')), esc(e.get('exampleEn', '')), esc(u['title']), 'long' if len(e.get('word', '')) > 8 else '', esc(e.get('collocation', '')), esc(e.get('section', ''))]
+            deck.add_note(genanki.Note(model=model, fields=f, guid=genanki.guid_for('hcl4', u['id'], e['word'], e.get('section', '')), tags=['HCL', u['id'], e.get('type', '') or 'entry']))
         decks.append(deck)
-    sk = genanki.Deck(stable_id('hcl4-skills'), '中四高级华文 HCL Sec 4::技能 Skills')
+    sk = genanki.Deck(stable_id('hcl4-skills'), '高级华文 HCL::技能 Skills')
     for s in skills['skills']:
         for part in s['sections']:
             for row in part.get('table', []):
@@ -128,10 +132,10 @@ def main():
     print('wrote huawen/data/data.js')
     with open(os.path.join(ANKI, 'HCL-Sec4.csv'), 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['unit'] + FIELDS)
+        w.writerow(['group', 'unit'] + FIELDS + ['collocation', 'section'])
         for u in bank['units']:
             for e in u['entries']:
-                w.writerow([u['title']] + [e.get(k, '') for k in FIELDS])
+                w.writerow([u.get('group', ''), u['title']] + [e.get(k, '') for k in FIELDS] + [e.get('collocation', ''), e.get('section', '')])
     print('wrote huawen/anki/HCL-Sec4.csv')
     build_anki(bank, skills)
 

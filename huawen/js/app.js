@@ -36,7 +36,12 @@
   function allEntries() { const out = []; units().forEach((u) => u.entries.forEach((e) => out.push(Object.assign({ unit: u.id, unitTitle: u.title }, e)))); return out; }
   const unitById = (id) => units().find((u) => u.id === id);
   const key = (e) => e.word;
-  const isLong = (e) => e.type === '好句' || e.word.length > 8;
+  const isLong = (e) => e.type === '好句' || e.type === '名句' || e.word.length > 8;
+  // Units come in groups: 中四 单元词语 (词句百宝箱 + textbook 生字词), 中三 词语表, 专题词语 (topic lists, not part of any unit), then your own.
+  const groupOf = (u) => u.group || '我的词语 My words';
+  function groups() { const out = []; units().forEach((u) => { const g = groupOf(u); let x = out.find((o) => o.name === g); if (!x) { x = { name: g, units: [] }; out.push(x); } x.units.push(u); }); return out; }
+  const PARTS = ['词句百宝箱', '生字词'];
+  const GROUP_EN = { '中四 单元词语': 'Sec 4 · 词句百宝箱 good sentences and textbook 生字词', '中三 词语表': 'Sec 3 · word lists', '专题词语': 'Topic words (separate from the units)' };
 
   /* ---------- Helpers ---------- */
   function h(tag, attrs, kids) {
@@ -135,9 +140,10 @@
         h('a', { class: 'btn', href: '#test', text: '测验 Take a 10-question test' }),
         h('a', { class: 'btn', href: 'anki/HCL-Sec4.apkg', download: true, text: '⬇ Anki deck' })]));
     if (D.bank.note) main.append(h('p', { class: 'note', text: D.bank.note }));
-    main.append(h('h2', { text: '单元 Units' }));
+    groups().forEach((g) => {
+    main.append(h('h2', { text: g.name + ' ' }, [h('span', { class: 'muted', style: 'font-weight:500', text: GROUP_EN[g.name] || '' })]));
     const grid = h('div', { class: 'grid' });
-    units().forEach((u) => {
+    g.units.forEach((u) => {
       const n = u.entries.length, kn = u.entries.filter(known).length, sn = u.entries.filter(seen).length;
       grid.append(h('a', { class: 'card link unit-card', href: '#words:' + u.id }, [
         h('div', { class: 'big', text: u.title }), h('div', { class: 'muted', text: (u.titleEn || '') }),
@@ -145,6 +151,7 @@
         h('div', { class: 'bar' }, [h('span', { style: 'width:' + (n ? Math.round(100 * kn / n) : 0) + '%' })])]));
     });
     main.append(grid);
+    });
     main.append(h('h2', { text: '技能 Skills' }));
     const g2 = h('div', { class: 'grid' });
     D.skills.forEach((s) => {
@@ -161,7 +168,9 @@
     const body = h('div', { class: 'word-body' }, [
       h('div', {}, [h('b', { text: '释义 (中文)' }), h('span', { class: 'zh', html: hl(e.meaningZh) })]),
       h('div', {}, [h('b', { text: 'Meaning (English)' }), h('span', { html: hl(e.meaningEn) })]),
-      h('div', { style: 'grid-column:1/-1' }, [h('b', { text: '例句 Example' }), h('span', { class: 'zh', html: hl(e.example) }), ' ', e.example ? speakBtn(e.example) : null, h('div', { class: 'muted', html: hl(e.exampleEn) })])]);
+      e.collocation ? h('div', {}, [h('b', { text: '搭配 Collocations' }), h('span', { class: 'zh', html: hl(e.collocation) })]) : null,
+      h('div', { style: 'grid-column:1/-1' }, [h('b', { text: (e.ref ? '原句 Original sentence ' + e.ref : '例句 Example') }), h('span', { class: 'zh', html: hl(e.example) }), ' ', e.example ? speakBtn(e.example) : null, h('div', { class: 'muted', html: hl(e.exampleEn) })]),
+      e.section ? h('div', { class: 'muted', style: 'grid-column:1/-1', text: (e.unitTitle ? e.unitTitle + ' · ' : '') + e.section }) : null]);
     body.hidden = !open;
     const el = h('div', { class: 'word' }, [
       h('div', { class: 'word-head', role: 'button', tabindex: '0', 'aria-expanded': String(!!open), onclick: () => { body.hidden = !body.hidden; el.firstChild.setAttribute('aria-expanded', String(!body.hidden)); }, onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.currentTarget.click(); } } }, [
@@ -175,36 +184,58 @@
   function viewWords(uid) {
     main.append(h('div', { class: 'eyebrow', text: 'Reference' }), h('h1', { text: '词库 Word bank' }),
       h('p', { class: 'lede', text: 'Tap a word for its meaning in Chinese and English and an example sentence. 🔊 reads it aloud in Mandarin. Search matches the word, pinyin (with tone marks), English and meanings.' }));
-    const sel = h('select', { 'aria-label': 'Unit' }, [h('option', { value: '', text: 'All units' })].concat(units().map((u) => h('option', { value: u.id, text: u.title, selected: u.id === uid }))));
-    const types = h('select', { 'aria-label': 'Type' }, ['', '词语', '成语', '俗语', '好句'].map((t) => h('option', { value: t, text: t || 'All types' })));
+    const sel = h('select', { 'aria-label': 'Unit' }, [h('option', { value: '', text: 'All lists' })].concat(groups().map((g) => h('optgroup', { label: g.name }, [h('option', { value: 'g:' + g.name, text: 'All of ' + g.name, selected: uid === 'g:' + g.name })].concat(g.units.map((u) => h('option', { value: u.id, text: u.title, selected: u.id === uid })))))));
+    const part = h('select', { 'aria-label': 'List' }, [h('option', { value: '', text: 'All lists in unit' })].concat(PARTS.map((p) => h('option', { value: p, text: p }))));
+    const types = h('select', { 'aria-label': 'Type' }, ['', '词语', '成语', '短语', '好句', '名句', '俗语'].map((t) => h('option', { value: t, text: t || 'All types' })));
     const qi = h('input', { type: 'search', placeholder: '搜索 Search…', 'aria-label': 'Search' });
     const openAll = h('label', { class: 'checks' }, [h('label', {}, [h('input', { type: 'checkbox' }), 'Show all details'])]);
     const list = h('div', { class: 'words' }), count = h('p', { class: 'muted' });
     const draw = () => {
       list.innerHTML = '';
       const q = qi.value.trim(), ql = q.toLowerCase();
-      const rows = allEntries().filter((e) => (!sel.value || e.unit === sel.value) && (!types.value || e.type === types.value) &&
+      const inSel = (e) => !sel.value || e.unit === sel.value || (sel.value.slice(0, 2) === 'g:' && groupOf(unitById(e.unit)) === sel.value.slice(2));
+      const rows = allEntries().filter((e) => inSel(e) && (!part.value || String(e.section || '').includes(part.value)) && (!types.value || e.type === types.value) &&
         (!q || [e.word, e.pinyin, e.english, e.meaningEn, e.meaningZh, e.example, e.exampleEn].some((t) => String(t || '').toLowerCase().includes(ql))));
-      count.textContent = rows.length + ' entries';
+      count.textContent = rows.length + (rows.length === 1 ? ' entry' : ' entries');
       const open = openAll.querySelector('input').checked;
       rows.forEach((e) => list.append(entryEl(e, open, q)));
     };
-    [sel, types, openAll.querySelector('input')].forEach((x) => x.addEventListener('change', draw));
+    [sel, part, types, openAll.querySelector('input')].forEach((x) => x.addEventListener('change', draw));
     qi.addEventListener('input', draw);
-    main.append(h('div', { class: 'filters' }, [sel, types, qi, openAll]), count, list);
+    main.append(h('div', { class: 'filters' }, [sel, part, types, qi, openAll]), count, list);
     draw();
   }
 
   /* ---------- Unit picker (flashcards and tests) ---------- */
   function unitPicker(onChange) {
-    const chosen = new Set(S.settings.units && S.settings.units.length ? S.settings.units : units().map((u) => u.id));
-    const box = h('div', { class: 'checks' });
-    units().forEach((u) => {
-      const cb = h('input', { type: 'checkbox', checked: chosen.has(u.id) });
-      cb.addEventListener('change', () => { if (cb.checked) chosen.add(u.id); else chosen.delete(u.id); S.settings.units = Array.from(chosen); save(); onChange && onChange(); });
-      box.append(h('label', {}, [cb, u.title]));
+    const ids = new Set(units().map((u) => u.id));
+    let start = (S.settings.units || []).filter((id) => ids.has(id));
+    if (!start.length) start = units().filter((u) => groupOf(u) === '中四 单元词语').map((u) => u.id);  // default: the Sec 4 units
+    const chosen = new Set(start);
+    const box = h('div', { class: 'picker' });
+    const store = () => { S.settings.units = Array.from(chosen); save(); onChange && onChange(); };
+    groups().forEach((g) => {
+      const row = h('div', { class: 'checks' });
+      const cbs = g.units.map((u) => {
+        const cb = h('input', { type: 'checkbox', checked: chosen.has(u.id) });
+        cb.addEventListener('change', () => { if (cb.checked) chosen.add(u.id); else chosen.delete(u.id); store(); });
+        row.append(h('label', {}, [cb, u.title.replace(/^(中四|中三|专题 ·)\s*/, '')]));
+        return cb;
+      });
+      const all = h('button', { type: 'button', class: 'btn small', text: 'All', onclick: () => { const on = !g.units.every((u) => chosen.has(u.id)); g.units.forEach((u, i) => { if (on) chosen.add(u.id); else chosen.delete(u.id); cbs[i].checked = on; }); store(); } });
+      box.append(h('div', { class: 'pick-group' }, [h('b', { text: g.name }), all, row]));
     });
-    return { el: box, ids: () => Array.from(chosen) };
+    // Sec 4 units hold two lists: the 词句百宝箱 items and the textbook 生字词. Choose either or both.
+    const parts = new Set((S.settings.parts || PARTS).filter((p) => PARTS.includes(p)));
+    if (!parts.size) PARTS.forEach((p) => parts.add(p));
+    const partRow = h('div', { class: 'checks' }, PARTS.map((p) => {
+      const cb = h('input', { type: 'checkbox', checked: parts.has(p) });
+      cb.addEventListener('change', () => { if (cb.checked) parts.add(p); else if (parts.size > 1) parts.delete(p); else cb.checked = true; S.settings.parts = Array.from(parts); save(); onChange && onChange(); });
+      return h('label', {}, [cb, p]);
+    }));
+    box.append(h('div', { class: 'pick-group' }, [h('b', { text: '中四 lists' }), partRow]));
+    const has = (e) => chosen.has(e.unit) && (!e.section || !PARTS.some((p) => e.section.includes(p)) || PARTS.some((p) => parts.has(p) && e.section.includes(p)));
+    return { el: box, ids: () => Array.from(chosen), has };
   }
 
   /* ---------- Flashcards ---------- */
@@ -218,8 +249,8 @@
     main.append(h('div', { class: 'filters' }, [picker.el]), h('div', { class: 'row' }, [dirSeg]), stage);
     let queue = [], done = 0, onKey = null;
     function build() {
-      const ids = picker.ids(), now = Date.now();
-      const pool = allEntries().filter((e) => ids.includes(e.unit));
+      const now = Date.now();
+      const pool = allEntries().filter(picker.has);
       const due = shuffle(pool.filter((e) => isDue(key(e), now)));
       const newToday = Object.values(S.srs).filter((c) => c.first === today()).length;
       const fresh = pool.filter((e) => !seen(e)).slice(0, Math.max(0, S.settings.newPerDay - newToday));
@@ -229,7 +260,7 @@
     function next() {
       stage.innerHTML = '';
       if (!queue.length) {
-        const ids = picker.ids(), pool = allEntries().filter((e) => ids.includes(e.unit));
+        const pool = allEntries().filter(picker.has);
         const soon = pool.map((e) => card(key(e))).filter(Boolean).map((c) => c.due).sort((a, b) => a - b)[0];
         stage.append(h('div', { class: 'card', style: 'text-align:center;margin-top:14px' }, [
           h('div', { class: 'big-score', text: '🎉' }), h('h2', { text: done ? '今天的闪卡完成了！ Done for now' : 'Nothing due right now' }),
@@ -371,7 +402,7 @@
     const nSel = h('select', { 'aria-label': 'Number of questions' }, [10, 20, 30].map((n) => h('option', { value: n, text: n + ' questions' })));
     const stage = h('div', { class: 'quiz' });
     const go = () => {
-      const pool = allEntries().filter((e) => picker.ids().includes(e.unit));
+      const pool = allEntries().filter(picker.has);
       if (pool.length < 4) { stage.innerHTML = ''; stage.append(h('p', { class: 'note', text: 'Choose units with at least four entries.' })); return; }
       runQuiz(stage, makeQuestions(pool, Number(nSel.value)), { again: go });
     };
@@ -430,7 +461,9 @@
       if (!line) return;
       if (/^(单元|unit\s*\d|第[一二三四五六七八九十\d]+课)/i.test(line) && line.length < 30 && !/[|｜\t]/.test(line)) { ensure(line.replace(/[:：]$/, '')); return; }
       let parts = line.split(/\t|\s*[|｜]\s*|\s+[-–—]\s+/).map((p) => p.trim()).filter(Boolean);
-      if (parts.length === 1) { const m = line.match(/^([^:：]{1,12})[:：](.+)$/); if (m) parts = [m[1].trim(), m[2].trim()]; }
+      if (parts.length === 1) { const m = line.match(/^([^:：]{1,12})[:：](.+)$/); if (m) parts = [m[1].trim(), m[2].trim()];
+        else { const w = line.match(/^([\u3400-\u9fff]{1,8})\s+(.+)$/);  // "勤奋 qínfèn diligent"
+          if (w) { const toks = w[2].split(/\s+/), py = []; while (toks.length && PINYIN.test(toks[0]) && TONED.test(toks[0])) py.push(toks.shift()); parts = [w[1], py.join(' '), toks.join(' ')].filter(Boolean); } } }
       const word = parts[0];
       if (!HAN.test(word)) return;
       const e = { word: word, pinyin: '', type: '', english: '', meaningEn: '', meaningZh: '', example: '', exampleEn: '' };

@@ -43,7 +43,7 @@
     g.appendChild(h('a', { class: 'lib-book subj-huawen', href: '#huawen' }, [
       h('span', { class: 'lib-spine' }), h('span', { class: 'bk-ico', text: '华' }),
       h('b', { text: '华文 HCL · 中四高级华文' }), h('small', { text: st.started ? st.studied + ' words studied · ' + st.known + ' known' : 'Word bank, flashcards, tests' }),
-      h('ol', {}, ['词库 Word bank (5 units)', '闪卡 Flashcards', '测验 Tests', '阅读理解 Comprehension', '口试 Oral', '写作 Writing'].map(function (t) { return h('li', { text: t }); }))
+      h('ol', {}, ['中四 单元词语: 词句百宝箱 + 生字词 (5 units)', '中三 词语表 (4 units)', '专题词语: AI, healthy living', '闪卡 Flashcards', '测验 Tests', '阅读理解 Comprehension', '口试 Oral', '写作 Writing'].map(function (t) { return h('li', { text: t }); }))
     ]));
     wrap.appendChild(g);
   };

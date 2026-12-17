@@ -13,7 +13,7 @@ or select all, copy, and paste into a .txt file. Then:
   The JSON downloaded from the Import tab of the web app (your pasted words and notes):
     python3 tools/huawen/import_notes.py huawen-my-notes.json
   Replace a unit's title with your textbook's real one:
-    python3 tools/huawen/import_notes.py --unit u2 --rename "单元二 ……"
+    python3 tools/huawen/import_notes.py --unit s4u2 --rename "中四 单元二 ……"
 
 Then rebuild: python3 tools/huawen/build.py  (fills in missing pinyin and regenerates the Anki deck)
 
@@ -69,6 +69,14 @@ def parse_vocab(text):
             m = re.match(r'^([^:：]{1,12})[:：](.+)$', line)
             if m:
                 parts = [m.group(1).strip(), m.group(2).strip()]
+            else:
+                # "勤奋 qínfèn diligent": a short word, then pinyin syllables, then English, separated by spaces
+                m = re.match(r'^([\u3400-\u9fff]{1,8})\s+(.+)$', line)
+                if m:
+                    toks, py = m.group(2).split(), []
+                    while toks and PINYIN.match(toks[0]) and TONED.search(toks[0]):
+                        py.append(toks.pop(0))
+                    parts = [p for p in [m.group(1), ' '.join(py), ' '.join(toks)] if p]
         word = parts[0]
         if not HAN.search(word):
             continue
@@ -121,7 +129,7 @@ def merge_entries(unit, entries, bank):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('files', nargs='*')
-    ap.add_argument('--unit', help='unit id (u1..u5) or title to add words to; a new title creates a unit')
+    ap.add_argument('--unit', help='unit id (s4u1..s4u5, s3u1, ai, ...) or title to add words to; a new title creates a unit')
     ap.add_argument('--rename', help='new title for --unit')
     ap.add_argument('--skill', choices=SKILLS, help='import the files as notes for this skills tab')
     ap.add_argument('--title', help='title for an imported note (default: file name)')
@@ -167,7 +175,7 @@ def main():
 
 def _new_unit(bank, title):
     n = 1 + max([int(u['id'][1:]) for u in bank['units'] if re.match(r'^u\d+$', u['id'])] or [0])
-    u = {'id': 'u%d' % n, 'title': title, 'titleEn': '', 'blurb': '', 'source': 'onenote', 'entries': []}
+    u = {'id': 'u%d' % n, 'title': title, 'titleEn': '', 'group': '我的词语 My words', 'source': 'onenote', 'entries': []}
     bank['units'].append(u)
     print('new unit', u['id'], title)
     return u

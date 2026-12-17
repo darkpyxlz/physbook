@@ -164,3 +164,8 @@ textarea { width: 100%; min-height: 160px; resize: vertical; font-family: var(--
   .fc .hz { font-size: 42px; }
   .fc-inner { min-height: 300px; }
 }
+.picker { display: grid; gap: 6px; width: 100%; }
+.pick-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pick-group > b { font-size: 13px; color: var(--ink-2); min-width: 7.5em; }
+.type.t-短语 { background: var(--good-soft); color: var(--good); }
+.type.t-名句 { background: rgba(185, 89, 12, .12); color: var(--points); }
